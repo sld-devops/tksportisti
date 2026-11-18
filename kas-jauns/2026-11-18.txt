@@ -2,7 +2,7 @@ TOMA KOMASA SPORTISTU PORTĀLS: KAS IR JAUNS (18.11.2026.)
 
 SPORTISTIEM
 
-* Jautājums trenerim. Izpildes logā un savā ierakstā (bez plāna) vari atzīmēt "Jautājums trenerim". Treneris to redz, uzraksta īsu atbildi, un tev atnāk e-pasts. Atbilde paliek pie treniņa. Garākām sarunām joprojām der WhatsApp.
+* Jautājums trenerim. Izpildes logā un savā ierakstā (bez plāna) vari atzīmēt "Jautājums trenerim". Treneris to redz, uzraksta īsu atbildi, un tev atnāk e-pasts. Atbilde parādās kalendārā pie treniņa (ar zīmi ↩) un atnāk arī e-pastā. Garākām sarunām joprojām der WhatsApp.
 * "Nedēļa apskatīta" ķeksis tagad ir redzams arī tev, un tas ir labi pamanāms. Iepriekš treneris to ielika, bet tev ķeksis neparādījās.
 * Portālam ir jauns izskats: sniega fons, sudraba "stikla" pogas un kartes, un jauna lietotnes ikona.
 * Grafiki ir sakārtoti: nedēļu skatā redzamas pēdējās 16 nedēļas, mēnešu skatā pēdējie 12 mēneši. Periodi, kad vēl nebija datu, vairs netiek rādīti. Katrā grafikā ir plāna raustīta līnija, kas rāda vidējo tendenci.
@@ -18,7 +18,7 @@ SPORTISTIEM
 
 TRENERIM
 
-* Neatbildētie jautājumi: pie sportista vārda sarakstā parādās ❓, bet pie treniņa kartītes ir lauks "Īsa atbilde" ar pogu "Atbildēt". Atbilde aiziet sportistam e-pastā.
+* Neatbildētie jautājumi: pie sportista vārda sarakstā parādās ❓, bet pie treniņa kartītes ir lauks "Īsa atbilde" ar pogu "Atbildēt". Atbilde aiziet sportistam e-pastā un paliek arī kalendārā kā trenera komentārs pie treniņa (rinda ar ↩), un jautājuma zīme kartītē kļūst par "✔ atbildēts".
 * Lietošanas instrukcijā ir deviņas trenera sadaļas (T1-T9): kā plānot, labot, kopēt, atbildēt uz jautājumiem un pārvaldīt sportistus. Tās redzamas tikai tad, ja instrukciju atver treneris.
 * "Biežāk lietotie treniņi" tagad ir iekšā "Treniņu plānošanā".
 * Treniņu veidošanas laukumā lauki vairs nepārklājas šaurākos ekrānos.
