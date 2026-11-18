@@ -4,15 +4,22 @@ SPORTISTIEM
 
 * Jautājums trenerim. Izpildes logā un savā ierakstā (bez plāna) vari atzīmēt "Jautājums trenerim". Treneris to redz, uzraksta īsu atbildi, un tev atnāk e-pasts. Atbilde paliek pie treniņa. Garākām sarunām joprojām der WhatsApp.
 * "Nedēļa apskatīta" ķeksis tagad ir redzams arī tev, un tas ir labi pamanāms. Iepriekš treneris to ielika, bet tev ķeksis neparādījās.
+* Portālam ir jauns izskats: sniega fons, sudraba "stikla" pogas un kartes, un jauna lietotnes ikona.
 * Grafiki ir sakārtoti: nedēļu skatā redzamas pēdējās 16 nedēļas, mēnešu skatā pēdējie 12 mēneši. Periodi, kad vēl nebija datu, vairs netiek rādīti. Katrā grafikā ir plāna raustīta līnija, kas rāda vidējo tendenci.
-* Sacensību kalendārs un Paveiktā statistika tagad ir zem kalendāra dienām. Virs nedēļas skaitļiem ir uzraksts, kurai nedēļai tie attiecas.
+* Sacensību kalendārs un Paveiktā statistika tagad ir zem kalendāra dienām. Virs nedēļas skaitļiem ir uzraksts, kurai nedēļai tie attiecas. Kalendāra dienas vairs nav izstieptas ar tukšu vietu zem īsiem treniņiem.
 * Sacensībās tavs pašreizējais rekords ir atzīmēts ar "🏆 PB".
+* Darba maiņu atzīmē ar pogu: sānu panelī "Ierobežojumi" zem iemesla lodziņa ir četras pogas viena zem otras. Izvēlētā maiņa kļūst tumša, un dienas daļu lodziņi (Rīts, Pusdiena, Vakars) pazūd, jo tie nav vajadzīgi. Spiežot uz izvēlētās vēlreiz, izvēle tiek noņemta. Maiņu ar roku uzrakstīt vairs nevar.
+* Ja ieraksti testu vai citu ierakstu no cita gada, portāls pats pārslēdz gada izvēli uz "Visi", lai ieraksts neizzustu. Personīgie rekordi sānu panelī vienmēr rāda visus rekordus, neatkarīgi no gada.
+* Rekordu logs tagad saka, ja nav izvēlēta distance vai ierakstīts laiks, un parāda kļūdu, ja saglabāšana neizdodas.
+* Datuma kalendārs logos (rekordi, testi, sacensības) vairs neliek logam ritināties: logs kļūst garāks vai kalendārs atveras uz augšu. Arī pārējie logi ir garāki, lai viss ietilptu bez ritināšanas.
+* Treniņu kalendārs telefonā, Garmin pulkstenī un Google kalendārā tagad rāda treniņa dienas daļu: rīts 4:00-11:00, pusdiena 11:00-16:00, vakars 16:00-24:00 (līdz šim bija "Visa diena"). Nosaukums ir pilns, bez emoji.
 * Telefonā datora skatā galvenes pogas un treniņu veidošanas lauki vairs nepārklājas un ietilpst ekrānā.
 * Portāla lietošanas instrukcija ir pārkārtota: vispirms viss, ko vajag izdarīt vienreiz (ieiet, saites, e-pasts, lietotne), tad ikdienas darbības. Atjaunoti arī vecie teksti.
 
 TRENERIM
 
 * Neatbildētie jautājumi: pie sportista vārda sarakstā parādās ❓, bet pie treniņa kartītes ir lauks "Īsa atbilde" ar pogu "Atbildēt". Atbilde aiziet sportistam e-pastā.
+* Lietošanas instrukcijā ir deviņas trenera sadaļas (T1-T9): kā plānot, labot, kopēt, atbildēt uz jautājumiem un pārvaldīt sportistus. Tās redzamas tikai tad, ja instrukciju atver treneris.
 * "Biežāk lietotie treniņi" tagad ir iekšā "Treniņu plānošanā".
 * Treniņu veidošanas laukumā lauki vairs nepārklājas šaurākos ekrānos.
 * Testa konts "Testa Sportists" vairs nesūta e-pastus trenerim.
