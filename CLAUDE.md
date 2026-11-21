@@ -890,3 +890,5 @@ An answered question is a very light green box reading "✔ Atbildēts" with the
 ### Week card boxes are faint gradients; "Gaida atbildi" sits in the note box (2026-11-21)
 
 On the week card the plan box (`.plan-card-centered .task-card`) fades white to a barely-there light red, the execution boxes (`.plan-card-centered .log-card`, `.session-card.log-card`, the self-log text view) white to a barely-there light green (end of `styles.css`). A pending "❓ Gaida atbildi" is plain weight and, when the athlete's white note box comes right before it, is pulled up **inside** that box's bottom-left corner (`.log-notes:has(+ .question-tag:not(.is-answered))` adds the room, a negative top margin moves the tag) - with no note box it stays a line of its own. Relies on `:has()`.
+
+The plan box and the execution box on a week card both have a **2px** frame (owner, 2026-11-21). From 1400px the page is at zoom 0.8, where `2px` becomes 1.6 and Chrome rounds it down to one device pixel, so that block uses `2.5px` (lands on exactly 2). The same trap applies to any other thin border meant to look 2px on a wide screen.

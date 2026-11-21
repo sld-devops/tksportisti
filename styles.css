@@ -8721,3 +8721,28 @@ input.needs-value {
   position: relative;
   z-index: 1;
 }
+
+/* Both week-card boxes (plan and execution) have a 2px frame. */
+.plan-card-centered .task-card,
+.plan-card-centered .log-card,
+.session-card.log-card,
+.session-card.self-log-card .self-log-text-view {
+  border-width: 2px;
+}
+.plan-card-centered .task-card {
+  padding: 7px;
+}
+.plan-card-centered .log-inline {
+  padding: 7px;
+}
+
+/* From 1400px the page is drawn at zoom 0.8, so 2px would come out as 1.6 and be
+   rounded down to a single device pixel; 2.5px lands on exactly 2. */
+@media (min-width: 1400px) {
+  .plan-card-centered .task-card,
+  .plan-card-centered .log-card,
+  .session-card.log-card,
+  .session-card.self-log-card .self-log-text-view {
+    border-width: 2.5px;
+  }
+}
