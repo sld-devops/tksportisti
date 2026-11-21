@@ -8348,3 +8348,36 @@ input.needs-value {
   color: var(--ink);
   font-weight: 800;
 }
+
+/* The coach clicks the day-part badge on a card to move the training to another part of the day. */
+.tod-badge.tod-change {
+  cursor: pointer;
+}
+.tod-badge.tod-change:hover {
+  filter: brightness(0.93);
+}
+.tod-menu {
+  background: #fff;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  position: fixed;
+  z-index: 3000;
+}
+.tod-menu .tod-menu-item {
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  text-align: left;
+}
+.tod-menu .tod-menu-item.tod-morning { background: #fff7d6; color: #5a4a00; }
+.tod-menu .tod-menu-item.tod-afternoon { background: #e0f2fe; color: #075985; }
+.tod-menu .tod-menu-item.tod-evening { background: #fce7f3; color: #9b1c47; }
+.tod-menu .tod-menu-item:disabled { cursor: default; opacity: 0.45; }
+.tod-menu .tod-menu-item:not(:disabled):hover { filter: brightness(0.93); }

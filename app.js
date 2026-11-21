@@ -2784,6 +2784,8 @@ function renderPlanCard(plan) {
   const coachDisabled = !isCoach ? "disabled" : "";
   const notCompleted = plan.completed === false;
   const todBadge = plan.time_of_day ? `<span class="tod-badge tod-${plan.time_of_day}">${todLabel(plan.time_of_day)}</span>` : "";
+  // The coach can click the badge to move the training to another part of the day.
+  const todBadgeCoach = plan.time_of_day ? `<span class="tod-badge tod-${plan.time_of_day} tod-change" role="button" tabindex="0" data-change-tod="${plan.id}" title="Pārcelt uz citu dienas daļu">${todLabel(plan.time_of_day)} ▾</span>` : "";
   const hasMoved = plan.original_date && plan.date !== plan.original_date;
   const movedBadge = hasMoved ? `<span class="switch-badge">⇄ no ${formatShortDate(plan.original_date)}</span>` : "";
   const planLog = logEntries.find(l => l.plan_id === plan.id);
@@ -2805,7 +2807,7 @@ function renderPlanCard(plan) {
 
     return `
       <article class="session-card plan-card-centered is-draggable${notCompleted ? " not-completed" : ""}${newPlanClass(plan.id)}${isCopied ? " is-copied" : ""}" data-plan-id="${plan.id}">
-        ${todBadge}
+        ${todBadgeCoach}
         <h3>${displayTitle(plan.title)}</h3>
         ${movedBadge}
         <span class="plan-type-badge">${plan.custom_icon || badgeForTitle(plan.title)}</span>
@@ -5118,7 +5120,7 @@ function getDropDay(target) {
 
 document.addEventListener("pointerdown", (e) => {
   const card = e.target.closest(".session-card.is-draggable");
-  if (!card || e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" || e.target.closest("button")) return;
+  if (!card || e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" || e.target.closest("button") || e.target.closest("[data-change-tod]")) return;
   e.preventDefault();
   const planId = card.dataset.planId;
   if (!planId) return;
@@ -5295,6 +5297,54 @@ window.addEventListener("pagehide", () => {
   flushPendingNotificationEmails();
 });
 // #endregion
+
+// Moving a training to another part of the day (rīts / pusdiena / vakars): click the
+// badge on the card, pick the new part. Day-parts the athlete cannot train in
+// (restrictions) are greyed out. Nothing is deleted or re-created.
+let todMenuEl = null;
+function closeTodMenu() {
+  if (todMenuEl) { todMenuEl.remove(); todMenuEl = null; }
+}
+function openTodMenu(badge) {
+  closeTodMenu();
+  const plan = plans.find((p) => p.id === badge.dataset.changeTod);
+  if (!plan) return;
+  const menu = document.createElement("div");
+  menu.className = "tod-menu";
+  menu.innerHTML = ["morning", "afternoon", "evening"].map((t) => {
+    const here = t === plan.time_of_day;
+    const blocked = !here && isTimeSlotRestricted(plan.date, t);
+    return `<button type="button" class="tod-menu-item tod-${t}" data-tod-pick="${t}" ${here || blocked ? "disabled" : ""}${blocked ? ' title="Šajā dienas daļā sportistam ir ierobežojums"' : ""}>${here ? "✓ " : ""}${todLabel(t)}</button>`;
+  }).join("");
+  document.body.appendChild(menu);
+  const r = badge.getBoundingClientRect();
+  placeFixed(menu, r.left, r.bottom + 4);
+  todMenuEl = menu;
+  menu.addEventListener("click", async (e) => {
+    const pick = e.target.closest("[data-tod-pick]");
+    if (!pick || pick.disabled) return;
+    const tod = pick.dataset.todPick;
+    closeTodMenu();
+    try {
+      await updatePlan(plan.id, { time_of_day: tod });
+      plan.time_of_day = tod;
+      if (isCoach()) queuePlanEditNotification(plan.id, plan.athlete_id, `${plan.title} (${todLabel(tod).toLowerCase()})`, plan.date);
+      render();
+    } catch (err) {
+      alert("Neizdevās pārcelt uz citu dienas daļu: " + (err.message || err));
+    }
+  });
+}
+calendarGrid.addEventListener("click", (e) => {
+  const badge = e.target.closest("[data-change-tod]");
+  if (badge) { e.stopPropagation(); openTodMenu(badge); }
+});
+calendarGrid.addEventListener("keydown", (e) => {
+  const badge = e.target.closest?.("[data-change-tod]");
+  if (badge && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openTodMenu(badge); }
+});
+document.addEventListener("pointerdown", (e) => { if (todMenuEl && !e.target.closest(".tod-menu") && !e.target.closest("[data-change-tod]")) closeTodMenu(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeTodMenu(); });
 
 document.addEventListener("pointerup", async (e) => {
   if (!dragState) return;
