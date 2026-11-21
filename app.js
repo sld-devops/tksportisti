@@ -2271,6 +2271,23 @@ function questionAnswered(log) {
   return questionCoachText(log).split("\n").some((l) => l.startsWith(ANSWER_PREFIX));
 }
 
+// The coach comment holds the coach's own text plus the answer lines (ANSWER_PREFIX).
+// The answers are shown with the question (questionBlockHtml), never in the comment
+// boxes, and are put back whenever a comment is saved.
+function plainComment(text) {
+  return String(text || "").split("\n").filter((l) => !l.startsWith(ANSWER_PREFIX)).join("\n").replace(/\s+$/, "");
+}
+
+function answerTexts(text) {
+  return String(text || "").split("\n").filter((l) => l.startsWith(ANSWER_PREFIX)).map((l) => l.slice(ANSWER_PREFIX.length));
+}
+
+function keepAnswers(newText, storedText) {
+  const base = String(newText || "").trim();
+  const kept = String(storedText || "").split("\n").filter((l) => l.startsWith(ANSWER_PREFIX));
+  return kept.length ? (base ? base + "\n" : "") + kept.join("\n") : base;
+}
+
 function logQuestionCheckboxHtml(checked) {
   return `<label class="checkbox-row log-question-row"><input type="checkbox" id="logQuestion" ${checked ? "checked" : ""} /> \u2753 Jautājums trenerim</label>`;
 }
@@ -2280,7 +2297,10 @@ function logQuestionCheckboxHtml(checked) {
 function questionBlockHtml(log) {
   if (!loggedQuestion(log)) return "";
   const answered = questionAnswered(log);
-  const tag = `<div class="question-tag${answered ? " is-answered" : ""}">${answered ? "\u2753 Jautājums trenerim · \u2714 atbildēts" : "\u2753 Gaida atbildi"}</div>`;
+  const answers = answered ? answerTexts(questionCoachText(log)) : [];
+  const tag = answered
+    ? `<div class="question-tag is-answered"><div>\u2714 Atbildēts</div>${answers.map((t) => `<div class="question-answer-text">${escapeHtml(t)}</div>`).join("")}</div>`
+    : `<div class="question-tag">\u2753 Gaida atbildi</div>`;
   if (answered || activeRole !== "coach") return tag;
   return `${tag}<div class="question-reply"><input class="question-reply-input" data-question-input="${log.id}" type="text" placeholder="Īsa atbilde..." maxlength="300" /><button class="secondary-action-sm" data-question-send="${log.id}" type="button">Atbildēt</button></div>`;
 }
@@ -2812,7 +2832,7 @@ function renderPlanCard(plan) {
         ${movedBadge}
         <span class="plan-type-badge">${plan.custom_icon || badgeForTitle(plan.title)}</span>
         ${notCompleted ? '<span class="not-completed-icon-abs">!</span>' : ""}
-        ${hasPamatdala ? `<div class="task-card">${formatDetailsForCard(plan.details, "week").replace(/\n/g, "<br>")}<textarea class="inline-comment" data-comment-plan="${plan.id}" data-comment-type="coach" placeholder="Trenera komentārs...">${plan.coach_comment || ""}</textarea></div>` : `<textarea class="inline-comment" data-comment-plan="${plan.id}" data-comment-type="coach" placeholder="Trenera komentārs...">${plan.coach_comment || ""}</textarea>`}
+        ${hasPamatdala ? `<div class="task-card">${formatDetailsForCard(plan.details, "week").replace(/\n/g, "<br>")}<textarea class="inline-comment" data-comment-plan="${plan.id}" data-comment-type="coach" placeholder="Trenera komentārs...">${plainComment(plan.coach_comment) || ""}</textarea></div>` : `<textarea class="inline-comment" data-comment-plan="${plan.id}" data-comment-type="coach" placeholder="Trenera komentārs...">${plainComment(plan.coach_comment) || ""}</textarea>`}
         ${logBlock}
         ${notCompleted ? `<div class="not-completed-badge"><span class="not-completed-icon">!</span> Sportists atzīmēja kā neizpildītu</div>${plan.athlete_comment ? `<div class="log-notes not-completed-comment">${plan.athlete_comment}</div>` : ""}` : ""}
         <div class="card-actions"><button class="icon-action-btn" data-edit-plan="${plan.id}" type="button" title="Rediģēt">✏️</button><button class="icon-action-btn is-delete" data-delete-plan="${plan.id}" type="button" title="Dzēst">✕</button><button class="icon-action-btn copy-btn${isCopied ? " is-active" : ""}" data-copy-plan="${plan.id}" type="button" title="${isCopied ? "Beigt kopēšanu" : "Kopēt uz citu dienu"}" aria-label="${isCopied ? "Beigt kopēšanu" : "Kopēt uz citu dienu"}" aria-pressed="${isCopied}">${COPY_ICON_SVG}</button></div>
@@ -2833,7 +2853,7 @@ function renderPlanCard(plan) {
       ${movedBadge}
       <span class="plan-type-badge">${plan.custom_icon || badgeForTitle(plan.title)}</span>
       ${notCompleted ? '<span class="not-completed-icon-abs">!</span>' : ""}
-      ${hasPamatdala ? `<div class="task-card">${formatDetailsForCard(plan.details, "week").replace(/\n/g, "<br>")}${plan.coach_comment ? `<div class="log-notes">${escapeHtml(plan.coach_comment)}</div>` : ""}</div>` : plan.coach_comment ? `<div class="log-notes">${escapeHtml(plan.coach_comment)}</div>` : ""}
+      ${hasPamatdala ? `<div class="task-card">${formatDetailsForCard(plan.details, "week").replace(/\n/g, "<br>")}${plainComment(plan.coach_comment) ? `<div class="log-notes">${escapeHtml(plainComment(plan.coach_comment))}</div>` : ""}</div>` : plainComment(plan.coach_comment) ? `<div class="log-notes">${escapeHtml(plainComment(plan.coach_comment))}</div>` : ""}
       ${logBlock}
       ${!planLog || notCompleted ? `<label class="checkbox-row not-completed-row"><input type="checkbox" data-cb-plan="${plan.id}" ${notCompleted ? "checked" : ""} /> Neizpildīts treniņš</label>` : ""}
       ${notCompleted ? `<div class="comment-label">Kas noticis?</div><textarea class="inline-comment not-completed-comment" data-comment-plan="${plan.id}" data-comment-type="athlete">${plan.athlete_comment || ""}</textarea>` : ""}
@@ -2997,7 +3017,7 @@ function renderCalendar() {
                 ${hasResult ? `<div class="race-result">${r.result_time}${r.result_pace ? " (" + r.result_pace.replace(/\/km\s*$/i, "") + "/km)" : ""}${isRaceCurrentRecord(r) ? ' <span class="race-trophy" title="Pašreizējais personīgais rekords">🏆</span>' : ""}</div>${r.result_feeling ? feelingBadgeHtml(r.result_feeling, null) : ""}` : ""}
                 ${isAthleteOwner ? `<button class="add-day-button" data-log-race="${r.id}" type="button">${hasResult ? "✏️ Labot rezultātu" : "Pievienot rezultātu"}</button>` : ""}
                 ${activeRole === "coach" && !dayPlans.length && raceIdx === dayRaces.length - 1
-                  ? `<div class="comment-label">Trenera komentārs/padomi</div><textarea class="inline-comment" data-comment-day="${dateStr}" placeholder="Komentārs...">${dayNote?.coach_comment || ""}</textarea>`
+                  ? `<div class="comment-label">Trenera komentārs/padomi</div><textarea class="inline-comment" data-comment-day="${dateStr}" placeholder="Komentārs...">${plainComment(dayNote?.coach_comment) || ""}</textarea>`
                   : ""}
                 ${activeRole !== "coach" ? `<div class="race-actions"><button class="edit-race-btn icon-action-btn" data-edit-race="${r.id}" type="button" title="Rediģēt">✏️</button><button class="delete-race-btn icon-action-btn is-delete" data-race="${r.id}" type="button" title="Dzēst">✕</button></div>` : ""}
               </div>
@@ -3044,13 +3064,13 @@ function renderCalendar() {
                   ? ""
                 : activeRole === "coach"
                   ? `${dayNote?.is_rest_day
-                    ? `<div class="day-rest-text${copiedItem?.kind === "rest" && copiedItem.date === dateStr ? " is-copied" : ""}"><span class="day-rest-head">🌴 Brīvdiena<button class="icon-action-btn copy-btn${copiedItem?.kind === "rest" && copiedItem.date === dateStr ? " is-active" : ""}" data-copy-rest="${dateStr}" type="button" title="Kopēt brīvdienu uz citu dienu" aria-label="Kopēt brīvdienu uz citu dienu">${COPY_ICON_SVG}</button></span><textarea class="inline-comment" data-comment-day="${dateStr}" placeholder="Trenera komentārs...">${dayNote?.coach_comment || ""}</textarea></div>`
+                    ? `<div class="day-rest-text${copiedItem?.kind === "rest" && copiedItem.date === dateStr ? " is-copied" : ""}"><span class="day-rest-head">🌴 Brīvdiena<button class="icon-action-btn copy-btn${copiedItem?.kind === "rest" && copiedItem.date === dateStr ? " is-active" : ""}" data-copy-rest="${dateStr}" type="button" title="Kopēt brīvdienu uz citu dienu" aria-label="Kopēt brīvdienu uz citu dienu">${COPY_ICON_SVG}</button></span><textarea class="inline-comment" data-comment-day="${dateStr}" placeholder="Trenera komentārs...">${plainComment(dayNote?.coach_comment) || ""}</textarea></div>`
                     : copiedItem?.kind === "rest"
                       ? `<div class="paste-row"><button class="add-day-button rest-day-toggle-btn" data-rest-day="${dateStr}" type="button">🌴 Ieplānot brīvdienu</button>${pasteButtonHtml(`data-paste-rest="${dateStr}"`, "Ielīmēt nokopēto brīvdienu")}</div>`
                       : `<button class="add-day-button rest-day-toggle-btn" data-rest-day="${dateStr}" type="button">🌴 Ieplānot brīvdienu</button>`
                   }`
                   : dayNote?.is_rest_day
-                    ? `<div class="day-rest-text">🌴 Brīvdiena${dayNote?.coach_comment ? "<br>" + escapeHtml(dayNote.coach_comment) : ""}</div><textarea class="rest-day-athlete-comment" data-rest-athlete-comment="${dateStr}" placeholder="Kā pagāja atpūtas diena?" rows="1">${dayNote?.athlete_comment || ""}</textarea>`
+                    ? `<div class="day-rest-text">🌴 Brīvdiena${plainComment(dayNote?.coach_comment) ? "<br>" + escapeHtml(plainComment(dayNote.coach_comment)) : ""}</div><textarea class="rest-day-athlete-comment" data-rest-athlete-comment="${dateStr}" placeholder="Kā pagāja atpūtas diena?" rows="1">${dayNote?.athlete_comment || ""}</textarea>`
                     : `<div class="empty-day">Pašlaik plāns vēl nav sastādīts</div>`
           }
           ${plainLogCardsHtml}
@@ -3062,10 +3082,10 @@ function renderCalendar() {
           ${dayHealth ? `<div class="day-health-text">⚕ ${escapeHtml(dayHealth.description)}</div>` : ""}
           ${restrictionNoteHtml}
           ${(fullyRestricted || dayHealth) && activeRole === "coach"
-            ? `<div class="comment-label">Trenera komentārs</div><textarea class="inline-comment" data-comment-day="${dateStr}" placeholder="Komentārs...">${dayNote?.coach_comment || ""}</textarea>`
+            ? `<div class="comment-label">Trenera komentārs</div><textarea class="inline-comment" data-comment-day="${dateStr}" placeholder="Komentārs...">${plainComment(dayNote?.coach_comment) || ""}</textarea>`
             : ""}
-          ${(fullyRestricted || dayHealth) && activeRole !== "coach" && dayNote?.coach_comment
-            ? `<div class="comment-label">Trenera komentārs</div><div class="day-coach-comment">${escapeHtml(dayNote.coach_comment)}</div>`
+          ${(fullyRestricted || dayHealth) && activeRole !== "coach" && plainComment(dayNote?.coach_comment)
+            ? `<div class="comment-label">Trenera komentārs</div><div class="day-coach-comment">${escapeHtml(plainComment(dayNote.coach_comment))}</div>`
             : ""}
         </section>
       `;
@@ -4903,13 +4923,13 @@ async function sendQuestionAnswer(logId) {
     if (log.plan_id) {
       const plan = plans.find((p) => p.id === log.plan_id);
       const box = calendarGrid.querySelector(`[data-comment-plan="${log.plan_id}"][data-comment-type="coach"]`);
-      const value = withAnswer(box ? box.value : (plan?.coach_comment || ""));
+      const value = withAnswer(keepAnswers(box ? box.value : plainComment(plan?.coach_comment), plan?.coach_comment));
       await updatePlan(log.plan_id, { coach_comment: value });
       if (plan) plan.coach_comment = value;
     } else {
       const box = calendarGrid.querySelector(`[data-comment-day="${log.date}"]`);
       const note = dayNotes.find((n) => n.date === log.date);
-      const value = withAnswer(box ? box.value : (note?.coach_comment || ""));
+      const value = withAnswer(keepAnswers(box ? box.value : plainComment(note?.coach_comment), note?.coach_comment));
       await upsertDayNote({ athlete_id: athleteId, date: log.date, coach_comment: value });
       if (note) note.coach_comment = value;
       else dayNotes.push({ date: log.date, coach_comment: value, athlete_comment: "" });
@@ -4990,7 +5010,7 @@ calendarGrid.addEventListener("click", async (event) => {
       copiedItem = {
         kind: "plan", planId: id, title: plan.title, details: plan.details,
         custom_icon: plan.custom_icon || null,
-        coach_comment: box ? box.value : (plan.coach_comment || ""),
+        coach_comment: box ? box.value : plainComment(plan.coach_comment),
       };
     }
     renderCalendar();
@@ -5005,7 +5025,7 @@ calendarGrid.addEventListener("click", async (event) => {
     } else {
       const box = calendarGrid.querySelector(`[data-comment-day="${date}"]`);
       const note = dayNotes.find(n => n.date === date);
-      copiedItem = { kind: "rest", date, coach_comment: box ? box.value : (note?.coach_comment || "") };
+      copiedItem = { kind: "rest", date, coach_comment: box ? box.value : plainComment(note?.coach_comment) };
     }
     renderCalendar();
     return;
@@ -5415,7 +5435,8 @@ async function saveCommentTextarea(textarea, event, silent) {
   if (planId) {
     event?.preventDefault();
     const type = textarea.dataset.commentType;
-    const value = textarea.value.trim();
+    const planBefore = plans.find(p => p.id === planId);
+    const value = type === "coach" ? keepAnswers(textarea.value, planBefore?.coach_comment) : textarea.value.trim();
     try {
       await updatePlan(planId, { [`${type}_comment`]: value });
       const plan = plans.find(p => p.id === planId);
@@ -5433,7 +5454,7 @@ async function saveCommentTextarea(textarea, event, silent) {
   const dayDate = textarea.dataset.commentDay;
   if (dayDate) {
     event?.preventDefault();
-    const value = textarea.value.trim();
+    const value = keepAnswers(textarea.value, dayNotes.find(n => n.date === dayDate)?.coach_comment);
     try {
       await upsertDayNote({
         athlete_id: getSelectedAthleteId(),

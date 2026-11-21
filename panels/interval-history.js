@@ -359,8 +359,8 @@ function renderIntervalHistoryCard(session) {
     }
   }
 
-  const coachComment = plan.coach_comment
-    ? `<div class="log-notes">${escapeHtml(plan.coach_comment)}</div>`
+  const coachComment = plainComment(plan.coach_comment)
+    ? `<div class="log-notes">${escapeHtml(plainComment(plan.coach_comment))}</div>`
     : "";
 
   return `

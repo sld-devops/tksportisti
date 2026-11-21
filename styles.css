@@ -7848,8 +7848,18 @@ input.needs-value {
 }
 
 .question-tag.is-answered {
-  background: var(--surface-alt);
-  color: var(--muted);
+  background: #f0f8f1;
+  border-color: #4a5560;
+  color: var(--ink);
+  font-size: 0.68rem;
+  padding: 2px 8px;
+}
+
+.question-answer-text {
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
 }
 
 .question-reply {

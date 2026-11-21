@@ -882,3 +882,7 @@ Supersedes the notes that call the ✏️ / ✕ icons "no box, no fill" (`.icon-
 The three day-part buttons copy the **rest-day button's** shape, rim colour (`--rest-border`) and shadow (pill, glass shadow), not the other way round (owner, 2026-11-21); only the tints differ. Last rule in `styles.css`.
 
 A question still waiting for the coach's answer reads just "❓ Gaida atbildi", in small text on a very light red with a dark frame (`.question-tag:not(.is-answered)`); an answered one keeps the longer "Jautājums trenerim · ✔ atbildēts" (owner, 2026-11-21).
+
+### The answer shows with the question, not in the coach comment (2026-11-21)
+
+An answered question is a very light green box reading "✔ Atbildēts" with the answer text under it (`questionBlockHtml`, `.question-tag.is-answered`); the "↩ …" line is **still stored in the coach comment** (see above) but is never shown there. `plainComment()` strips the answer lines wherever a coach comment is displayed (plan card, day / rest-day / self-log comment, interval-history card) and `keepAnswers()` puts them back whenever a comment box is saved (`saveCommentTextarea`, `sendQuestionAnswer`); a copied plan/rest day takes the plain text only. **Any new place that shows or saves a plan's or day's coach comment must go through those two.**
