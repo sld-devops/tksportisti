@@ -137,17 +137,30 @@ function openRaceResultDialog(raceId) {
   raceResultTime.value = r.result_time || "";
   raceResultPace.value = r.result_pace || "";
   raceResultComment.value = r.result_comment || "";
+  // The same 1-8 feeling scale as a training's execution (feelingScaleHtml, app.js).
+  document.getElementById("raceResultFeeling").innerHTML = feelingScaleHtml("raceRating", r.result_feeling || "");
   raceResultDialog.showModal();
 }
 
 saveRaceResultBtn.addEventListener("click", async () => {
   if (!editingRaceResultId) return;
+  const updates = {
+    result_time: raceResultTime.value.trim(),
+    result_pace: raceResultPace.value.trim(),
+    result_comment: raceResultComment.value.trim(),
+  };
+  const feelingEl = document.querySelector('#raceResultFeeling input[name="raceRating"]:checked');
+  const feeling = feelingEl ? feelingEl.value : null;
   try {
-    await updateRace(editingRaceResultId, {
-      result_time: raceResultTime.value.trim(),
-      result_pace: raceResultPace.value.trim(),
-      result_comment: raceResultComment.value.trim(),
-    });
+    try {
+      await updateRace(editingRaceResultId, { ...updates, result_feeling: feeling });
+    } catch (e) {
+      // The column comes from supabase/races_feeling.sql. Until that has been run,
+      // the result itself must still save; only the feeling is lost, and we say so.
+      if (!/result_feeling/i.test(e?.message || "")) throw e;
+      await updateRace(editingRaceResultId, updates);
+      if (feeling) alert("Rezultāts ir saglabāts, bet pašsajūta nē: datubāzē vēl nav pievienota tai paredzētā kolonna (skatīt supabase/races_feeling.sql).");
+    }
     raceResultDialog.close();
     await loadNonTemplateData();
   } catch (e) {
@@ -211,7 +224,7 @@ function renderRaceTabFromRaces(allRaces, tab) {
               ? `<span class="chip-target">Mērķis: ${escapeHtml(r.target_time)}${r.target_pace ? " (" + escapeHtml(r.target_pace.replace(/\/km\s*$/i, "")) + "/km)" : ""}</span>`
               : `<span class="muted">— Nav mērķa</span>`)
             : (hasResult
-              ? `<span class="chip-result">${escapeHtml(r.result_time)}${r.result_pace ? " (" + escapeHtml(r.result_pace.replace(/\/km\s*$/i, "")) + "/km)" : ""}</span>${isRecord ? ' <span class="chip-record" title="Šeit uzstādīts pašreizējais personīgais rekords">🏆 PB</span>' : ""}`
+              ? `<span class="chip-result">${escapeHtml(r.result_time)}${r.result_pace ? " (" + escapeHtml(r.result_pace.replace(/\/km\s*$/i, "")) + "/km)" : ""}</span>${r.result_feeling ? " " + feelingBadgeHtml(r.result_feeling, null) : ""}${isRecord ? ' <span class="chip-record" title="Šeit uzstādīts pašreizējais personīgais rekords">🏆 PB</span>' : ""}`
               : `<span class="muted">— Nav rezultāta</span>`)
           }
         </div>

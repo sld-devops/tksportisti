@@ -824,3 +824,7 @@ Also in this change: `.calendar-grid` has no `min-height` any more (it was 580px
 ### A saved entry from another year switches the year to "Visi" (2026-11-18)
 
 Records are NOT year-filtered any more (a personal record is the best ever, whatever year; owner 2026-11-18) and do not call `revealYearOf`. Tests, health journal, diary, lab and lactate tests are filtered by the sidebar year when drawn, so an entry dated 2025 saved while "2026" is selected vanished from the list - the owner read it as "it did not save" (and 2025 is not even a button: the years start at `YEAR_FIRST`). `revealYearOf(dateStr)` (`panels/year-filter.js`) is called by each panel right after it inserts: if the date's year differs from the selected one it sets the switch to "Visi", redraws (`applyYearFilter()`, not awaited) and says so in an alert. A new dated list panel needs the same call.
+
+### A race result has a feeling too (2026-11-21)
+
+`#raceResultFeeling` in the race-result dialog holds the same 1-8 scale as a training (`feelingScaleHtml("raceRating", …)`); the choice is stored as the label text in a new `races.result_feeling` column, shown as the usual `feelingBadgeHtml()` badge beside the result in the race list and under it on the week-calendar race chip. **The column needs `supabase/races_feeling.sql` run once.** Until then the save retries without it (the same degradation as `elipt_min`): the result and comment still save, and an alert says the feeling was not stored. Not shown in the month view.
