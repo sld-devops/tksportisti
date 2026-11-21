@@ -5065,6 +5065,13 @@ calendarGrid.addEventListener("click", async (event) => {
     if (plan) {
       editPlanDialog.dataset.editId = planId;
       parsePlanToForm(plan);
+      // The part of the day: preselected, and one the athlete cannot train in (a
+      // restriction) is greyed out unless it is already the plan's own.
+      document.querySelectorAll('input[name="epTod"]').forEach((r) => {
+        r.checked = r.value === plan.time_of_day;
+        r.disabled = r.value !== plan.time_of_day && isTimeSlotRestricted(plan.date, r.value);
+        r.closest("label").style.opacity = r.disabled ? "0.45" : "";
+      });
       editPlanDialog.showModal();
     }
   }
@@ -5545,6 +5552,8 @@ document.getElementById("saveEditPlanBtn")?.addEventListener("click", async () =
   const beforeEdit = plans.find(p => p.id === id);
   try {
     const updates = { title: training.title, details: training.details };
+    const pickedTod = document.querySelector('input[name="epTod"]:checked')?.value;
+    if (pickedTod && pickedTod !== beforeEdit?.time_of_day) updates.time_of_day = pickedTod;
     if (training.custom_icon) updates.custom_icon = training.custom_icon;
     const updated = await updatePlan(id, updates);
     const idx = plans.findIndex(p => p.id === id);

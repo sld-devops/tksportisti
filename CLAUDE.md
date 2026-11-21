@@ -858,3 +858,5 @@ A week counts as filled by the athlete when it is fully planned (the cross), has
 ### The coach moves a training to another part of the day with one click (2026-11-21)
 
 On a coach's plan card the day-part badge is a clickable `.tod-change` (`data-change-tod`), opening a small `.tod-menu` (`openTodMenu()` in `app.js`, next to the drag code) with Rīts / Pusdiena / Vakars; the current one is ticked, restricted ones (`isTimeSlotRestricted`) are greyed. Picking one only runs `updatePlan(id, { time_of_day })` and queues the usual "Mainīts uzdevums" digest line; nothing is deleted. The drag start ignores the badge. Athletes' cards keep the plain badge.
+
+The edit-training dialog has the same choice too: "Dienas daļa" radios (`epTodGroup`, `name="epTod"`), preselected from the plan and greyed for restricted parts; `saveEditPlanBtn` writes `time_of_day` only when it changed.
