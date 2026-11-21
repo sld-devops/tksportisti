@@ -2299,7 +2299,9 @@ function questionBlockHtml(log) {
   const answered = questionAnswered(log);
   const answers = answered ? answerTexts(questionCoachText(log)) : [];
   const tag = answered
-    ? `<div class="question-tag is-answered"><div>\u2714 Atbildēts</div>${answers.map((t) => `<div class="question-answer-text">${escapeHtml(t)}</div>`).join("")}</div>`
+    ? `<div class="question-tag is-answered"><div>\u2714 Atbildēts</div>${activeRole === "coach"
+      ? `<input class="question-answer-input" data-question-edit="${log.id}" data-original="${escapeHtml(answers.join(" / "))}" type="text" maxlength="300" value="${escapeHtml(answers.join(" / "))}" title="Spied, lai labotu atbildi" />`
+      : answers.map((t) => `<div class="question-answer-text">${escapeHtml(t)}</div>`).join("")}</div>`
     : `<div class="question-tag">\u2753 Gaida atbildi</div>`;
   if (answered || activeRole !== "coach") return tag;
   return `${tag}<div class="question-reply"><input class="question-reply-input" data-question-input="${log.id}" type="text" placeholder="Īsa atbilde..." maxlength="300" /><button class="secondary-action-sm" data-question-send="${log.id}" type="button">Atbildēt</button></div>`;
@@ -4912,13 +4914,19 @@ customType.addEventListener("change", () => {
 
 // Coach answers an athlete's question: one line, saved into the coach comment
 // that already exists (see ANSWER_PREFIX), then e-mailed to the athlete.
-async function sendQuestionAnswer(logId) {
+// editedText (the coach clicked into an already answered question and changed the
+// text): the old answer lines are replaced by it; an empty text takes the answer
+// away, so the question is pending again.
+async function sendQuestionAnswer(logId, editedText) {
+  const editing = editedText !== undefined;
   const log = logEntries.find((l) => l.id === logId);
   const input = calendarGrid.querySelector(`[data-question-input="${logId}"]`);
-  const answer = input?.value.trim() || "";
-  if (!log || !answer) { input?.focus(); return; }
+  const answer = editing ? editedText.trim() : (input?.value.trim() || "");
+  if (!log || (!answer && !editing)) { input?.focus(); return; }
   const athleteId = getSelectedAthleteId();
-  const withAnswer = (cur) => (cur ? cur.replace(/\s+$/, "") + "\n" : "") + ANSWER_PREFIX + answer;
+  const withAnswer = (cur) => editing
+    ? (plainComment(cur) ? plainComment(cur) + "\n" : "") + (answer ? ANSWER_PREFIX + answer : "")
+    : (cur ? cur.replace(/\s+$/, "") + "\n" : "") + ANSWER_PREFIX + answer;
   try {
     if (log.plan_id) {
       const plan = plans.find((p) => p.id === log.plan_id);
@@ -4935,6 +4943,7 @@ async function sendQuestionAnswer(logId) {
       else dayNotes.push({ date: log.date, coach_comment: value, athlete_comment: "" });
     }
     const title = (log.plan_id ? plans.find((p) => p.id === log.plan_id)?.title : getSelfLogData(log).title) || "treniņš";
+    if (!answer) { /* answer taken away: nothing to e-mail */ } else
     queueNotificationEmail(`answer:${logId}`, {
       target: "athlete",
       athleteId,
@@ -4953,7 +4962,12 @@ calendarGrid.addEventListener("click", (event) => {
   const btn = event.target.closest("[data-question-send]");
   if (btn) sendQuestionAnswer(btn.dataset.questionSend);
 });
+calendarGrid.addEventListener("change", (event) => {
+  const inp = event.target.closest?.("[data-question-edit]");
+  if (inp && inp.value !== inp.dataset.original) sendQuestionAnswer(inp.dataset.questionEdit, inp.value);
+});
 calendarGrid.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && event.target.closest?.("[data-question-edit]")) { event.preventDefault(); event.target.blur(); return; }
   if (event.key !== "Enter") return;
   const inp = event.target.closest?.("[data-question-input]");
   if (inp) { event.preventDefault(); sendQuestionAnswer(inp.dataset.questionInput); }

@@ -8757,3 +8757,16 @@ input.needs-value {
 .self-log-text-view {
   text-align: center;
 }
+
+/* Coach: the answer of an answered question is a text box - click in it to change it. */
+.question-answer-input {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-top: 2px;
+  min-width: 0;
+  padding: 3px 6px;
+  width: 100%;
+}
