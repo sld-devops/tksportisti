@@ -8225,3 +8225,8 @@ input.needs-value {
   background: var(--bronze-inner);
   border-color: var(--bronze-border);
 }
+
+/* 🏆 beside the result time of the race that holds the current personal record. */
+.race-trophy {
+  margin-left: 3px;
+}
