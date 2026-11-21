@@ -47,7 +47,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=995" />
+    <link rel="stylesheet" href="styles.css?v=996" />
   </head>
   <body>
     <div id="authView">
@@ -648,6 +648,8 @@
 
     <dialog class="session-dialog edit-dialog" id="editPlanDialog">
       <form method="dialog">
+        <!-- The first three controls share one glass card (ep-top-card). -->
+        <div class="ep-top-card">
         <!-- Not a <label>: a click on the dropdown inside one is forwarded to the
              select and closes it again. .field-like is the label's look. -->
         <div class="field-like">
@@ -699,6 +701,7 @@
           <input id="epRaceNutrition" type="checkbox" />
           <span>Sacensību uzturs</span>
         </label>
+        </div>
 
         <div id="epWarmupSection">
           <p class="section-label">Iesildīšanās</p>
@@ -818,8 +821,10 @@
           </label>
         </div>
 
+        <div class="ep-preview-card">
         <p class="preview-label">Treniņa priekšskatījums</p>
         <div class="generated-preview" id="epPreview"></div>
+        </div>
 
         <div class="dialog-actions split-actions">
           <button class="cancel-action" value="cancel" type="submit">Atcelt</button>

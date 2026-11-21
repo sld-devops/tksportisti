@@ -8892,3 +8892,44 @@ input.needs-value {
 .card-actions {
   margin-top: 6px;
 }
+
+/* "Rediģēt treniņu" dialog: a light glass panel with every part in its own glass
+   card (type + day part, Iesildīšanās, Pamatdaļa, Atsildīšanās, preview), and
+   much less white at the sides (owner, 2026-11-21). */
+#editPlanDialog {
+  background: linear-gradient(180deg, #e9edf2 0%, #d9dfe7 100%);
+}
+#editPlanDialog form {
+  padding: 12px 14px 12px;
+  row-gap: 10px;
+}
+#editPlanDialog .ep-top-card,
+#editPlanDialog #epWarmupSection,
+#editPlanDialog .ep-main-column,
+#editPlanDialog #epCooldownSection,
+#editPlanDialog .ep-preview-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f4f8 100%);
+  border: 1px solid #b4bcc7;
+  border-radius: 10px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 2px 5px rgba(0, 0, 0, 0.14);
+  margin-bottom: 0;
+  padding: 12px 14px;
+}
+#editPlanDialog .ep-top-card {
+  display: grid;
+  gap: 10px;
+}
+#editPlanDialog #epWarmupSection .section-label,
+#editPlanDialog .ep-main-column .section-label,
+#editPlanDialog #epCooldownSection .section-label {
+  border-bottom: 1px solid #c9d0d9;
+  color: #3a4654;
+  font-weight: 800;
+  padding-bottom: 6px;
+}
+#editPlanDialog .ep-preview-card .preview-label {
+  margin: 0 0 6px;
+}
+#editPlanDialog .ep-top-card .checkbox-row {
+  justify-self: start;
+}
