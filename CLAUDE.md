@@ -860,3 +860,7 @@ A week counts as filled by the athlete when it is fully planned (the cross), has
 On a coach's plan card the day-part badge is a clickable `.tod-change` (`data-change-tod`), opening a small `.tod-menu` (`openTodMenu()` in `app.js`, next to the drag code) with Rīts / Pusdiena / Vakars; the current one is ticked, restricted ones (`isTimeSlotRestricted`) are greyed. Picking one only runs `updatePlan(id, { time_of_day })` and queues the usual "Mainīts uzdevums" digest line; nothing is deleted. The drag start ignores the badge. Athletes' cards keep the plain badge.
 
 The edit-training dialog has the same choice too: "Dienas daļa" radios (`epTodGroup`, `name="epTod"`), preselected from the plan and greyed for restricted parts; `saveEditPlanBtn` writes `time_of_day` only when it changed.
+
+### The week type "Atpūta" is a true gold, `--week-gold` (2026-11-21)
+
+Was CSS `gold` (#ffd700, a lemon yellow) and the green "athlete filled the week" cross barely showed on it. `--week-gold: #d4a017` (top of `styles.css`) now colours the week box frame and tint, the "Atpūta" radio when chosen, its week label, the copy-week row and `.week-block-rest`. **Not `--rest`**: that name already exists further down `:root` as the teal rest colour, and a second declaration silently won (the gold came out dark green on the first try). Checked on a mock of 25 athletes.

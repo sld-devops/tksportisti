@@ -83,6 +83,7 @@
   --info-bg: #eef1f5;
   --info-border: #c7d0dc;
 
+  --week-gold: #d4a017; /* week type "Atpūta": a true gold, darker than CSS gold so the green cross reads on it */
   --race: #2f6fed;
   --race-dark: #1d54c4;
   --race-bg: #e8f0fe;
@@ -846,10 +847,10 @@ h4 {
 }
 
 .copy-week-row.copy-week-row-rest {
-  border: 2px solid gold;
+  border: 2px solid var(--week-gold);
 }
 .copy-week-row.copy-week-row-rest input[type="radio"] {
-  accent-color: gold;
+  accent-color: var(--week-gold);
 }
 
 .copy-week-panel .dialog-actions {
@@ -1203,11 +1204,11 @@ h4 {
   background: var(--race-bg);
 }
 .week-slot.week-slot-type-rest {
-  border: 3px solid gold;
+  border: 3px solid var(--week-gold);
   color: var(--warning-dark);
 }
 .week-slot.week-slot-done.week-slot-type-rest {
-  background: rgba(255, 215, 0, 0.18);
+  background: rgba(212, 160, 23, 0.2);
 }
 
 /* Header row above the four week boxes in the athlete dropdown: one small date
@@ -1410,11 +1411,11 @@ h4 {
 
 .wbt-rest { color: var(--ink); }
 .wbt-rest:not(:has(input:checked)):hover,
-.wbt-rest:has(input:checked) { background: gold; color: var(--ink); border-color: gold; }
+.wbt-rest:has(input:checked) { background: var(--week-gold); color: var(--ink); border-color: var(--week-gold); }
 
 .wbt-label-load { color: darkorange !important; text-shadow: 0 0 3px #000, 0 0 3px #000; }
 .wbt-label-competition { color: var(--race) !important; text-shadow: 0 0 3px #000, 0 0 3px #000; }
-.wbt-label-rest { color: gold !important; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.wbt-label-rest { color: var(--week-gold) !important; text-shadow: 0 0 3px #000, 0 0 3px #000; }
 
 .type-select-label {
   display: block;
@@ -4635,7 +4636,7 @@ textarea:disabled {
 
 .week-block-load { border-color: darkorange; box-shadow: 0 0 0 1px darkorange; }
 .week-block-competition { border-color: var(--race); box-shadow: 0 0 0 1px var(--race); }
-.week-block-rest { border-color: gold; box-shadow: 0 0 0 1px gold; }
+.week-block-rest { border-color: var(--week-gold); box-shadow: 0 0 0 1px var(--week-gold); }
 
 .month-day-num {
   font-size: 1rem;
