@@ -902,3 +902,5 @@ On the athlete's own record the coach comment box has **no caption above it**; i
 There is **no "Atbildēt" button** any more (owner, 2026-11-21): the coach's reply box saves on Enter or when it loses focus (`sendNewQuestionAnswer()`, `data-sending` stops a double send while the first is in flight).
 
 **Supersedes the "Gaida atbildi" notes above** (owner, 2026-11-21): an unanswered question is the same box as an answered one, headed "? Neatbildēts" (a plain black ?, not the emoji) on the plan box's light-red gradient (`.question-tag.is-pending`), with the coach's reply input inside it; the athlete sees just the heading. It is no longer tucked into the note box (the `:has()` rules for that are gone).
+
+Stacked boxes inside a week card's execution (athlete's note, question box, coach comment box) are all 10px apart (`.log-inline .log-notes`, `.self-log-card .log-notes`, `.question-tag`, last block of `styles.css`); the question box and the coach box used to touch (owner, 2026-11-21).

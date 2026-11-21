@@ -8773,3 +8773,19 @@ input.needs-value {
   width: 100%;
   box-sizing: border-box;
 }
+
+/* One gap (10px) above and between the stacked boxes of a week card's execution:
+   the athlete's note, the question box and the coach's comment box. */
+.log-inline .log-notes,
+.self-log-card .log-notes {
+  margin-bottom: 10px;
+  margin-top: 10px;
+}
+.question-tag {
+  margin-top: 10px;
+}
+.question-tag + .inline-comment,
+.question-tag + .log-notes,
+.log-notes + .inline-comment {
+  margin-top: 10px;
+}
