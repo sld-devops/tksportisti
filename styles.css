@@ -83,7 +83,7 @@
   --info-bg: #eef1f5;
   --info-border: #c7d0dc;
 
-  --week-gold: #d4a017; /* week type "Atpūta": a true gold, darker than CSS gold so the green cross reads on it */
+  --week-gold: #e6c200; /* week type "Atpūta": a warm yellow-gold, slightly darker than CSS gold but far enough from darkorange (#d4a017 looked brown and too close to it) */
   --race: #2f6fed;
   --race-dark: #1d54c4;
   --race-bg: #e8f0fe;
@@ -1208,7 +1208,7 @@ h4 {
   color: var(--warning-dark);
 }
 .week-slot.week-slot-done.week-slot-type-rest {
-  background: rgba(212, 160, 23, 0.2);
+  background: rgba(230, 194, 0, 0.2);
 }
 
 /* Header row above the four week boxes in the athlete dropdown: one small date
