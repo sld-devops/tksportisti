@@ -8218,4 +8218,37 @@ input.needs-value {
 .plan-card-centered.is-draggable .task-card {
   width: auto;
   box-sizing: border-box;
+/* Past races (the "Aizvadītās sacensības" card in the week view and the race line in
+   the month view): light bronze. Upcoming races keep their own colour. */
+:root {
+  --bronze-bg: #f3e2c9;
+  --bronze-bg-2: #e9d0ae;
+  --bronze-border: #c9a574;
+  --bronze-inner: #f8ecda;
+}
+
+.race-chip:not(.upcoming) {
+  background: linear-gradient(180deg, var(--bronze-bg) 0%, var(--bronze-bg-2) 100%);
+  border-color: var(--bronze-border);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+}
+
+.race-chip:not(.upcoming) .race-result {
+  background: var(--bronze-inner);
+  border-color: var(--bronze-border);
+}
+
+.month-race-past {
+  background: linear-gradient(180deg, var(--bronze-bg) 0%, var(--bronze-bg-2) 100%);
+  border-color: var(--bronze-border);
+}
+
+.month-race-past .month-race-result {
+  background: var(--bronze-inner);
+  border-color: var(--bronze-border);
+}
+
+/* 🏆 beside the result time of the race that holds the current personal record. */
+.race-trophy {
+  margin-left: 3px;
 }

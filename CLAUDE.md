@@ -839,3 +839,6 @@ The year switch did nothing visible for the sidebar lists (owner: switching to 2
 ### A race result has a feeling too (2026-11-21)
 
 `#raceResultFeeling` in the race-result dialog holds the same 1-8 scale as a training (`feelingScaleHtml("raceRating", …)`); the choice is stored as the label text in a new `races.result_feeling` column, shown as the usual `feelingBadgeHtml()` badge beside the result in the race list and under it on the week-calendar race chip. **The column needs `supabase/races_feeling.sql` run once.** Until then the save retries without it (the same degradation as `elipt_min`): the result and comment still save, and an alert says the feeling was not stored. Not shown in the month view.
+### Past races are light bronze (2026-11-21)
+
+The "Aizvadītās sacensības" card in the week view (`.race-chip` without `.upcoming`) and the race line in the month view (`.month-race-past`, set in `renderMonthViewInline()` for anything but an upcoming race without a result) use `--bronze-bg` / `--bronze-bg-2` / `--bronze-border` / `--bronze-inner` (end of `styles.css`). Upcoming races keep their own colours.

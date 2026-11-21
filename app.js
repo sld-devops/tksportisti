@@ -2946,6 +2946,7 @@ function renderCalendar() {
                   ${r.target_time ? `<span>Mērķis: ${r.target_time}${r.target_pace ? " (" + r.target_pace.replace(/\/km\s*$/i, "") + "/km)" : ""}</span>` : ""}
                 </div>
                 ${hasResult ? `<div class="race-result">${r.result_time}${r.result_pace ? " (" + r.result_pace.replace(/\/km\s*$/i, "") + "/km)" : ""}</div>${r.result_feeling ? feelingBadgeHtml(r.result_feeling, null) : ""}` : ""}
+                ${hasResult ? `<div class="race-result">${r.result_time}${r.result_pace ? " (" + r.result_pace.replace(/\/km\s*$/i, "") + "/km)" : ""}${isRaceCurrentRecord(r) ? ' <span class="race-trophy" title="Pašreizējais personīgais rekords">🏆</span>' : ""}</div>` : ""}
                 ${isAthleteOwner ? `<button class="add-day-button" data-log-race="${r.id}" type="button">${hasResult ? "✏️ Labot rezultātu" : "Pievienot rezultātu"}</button>` : ""}
                 ${activeRole === "coach" && !dayPlans.length && raceIdx === dayRaces.length - 1
                   ? `<div class="comment-label">Trenera komentārs/padomi</div><textarea class="inline-comment" data-comment-day="${dateStr}" placeholder="Komentārs...">${dayNote?.coach_comment || ""}</textarea>`
@@ -3531,13 +3532,15 @@ function renderMonthViewInline() {
 
       const racesHtml = dayRaces.map((r) => {
         const hasResult = !!r.result_time;
+        // Past races (anything but an upcoming one without a result) are light bronze.
+        const isPast = !(dateStr >= todayStr && !hasResult);
         return `
-        <div class="month-race">
+        <div class="month-race${isPast ? " month-race-past" : ""}">
           <span>🏁</span>
           <span class="month-race-name">${r.name}</span>
           ${r.location ? `<span class="month-race-location">${r.location}</span>` : ""}
           ${r.distance ? `<strong class="month-race-dist">${r.distance}</strong>` : ""}
-          ${monthSubMode === "done" && hasResult ? `<span class="month-race-result">${r.result_time}${r.result_pace ? " (" + r.result_pace.replace(/\/km\s*$/i, "") + "/km)" : ""}</span>` : ""}
+          ${monthSubMode === "done" && hasResult ? `<span class="month-race-result">${r.result_time}${r.result_pace ? " (" + r.result_pace.replace(/\/km\s*$/i, "") + "/km)" : ""}</span>${isRaceCurrentRecord(r) ? '<span class="race-trophy" title="Pašreizējais personīgais rekords">🏆</span>' : ""}` : ""}
         </div>
       `;
       }).join("");
