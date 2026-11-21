@@ -5594,6 +5594,8 @@ function feelingBadgeHtml(feeling, feelingTags) {
     "Ļoti labi — jutos fiziski un psiholoģiski pārliecināts, treniņš aizritēja viegli.": { bg: "#E8F5E9", color: "#388E3C" },
     "Lieliski — sen nebiju juties tik labi, pilns enerģijas un motivācijas.": { bg: "#E8F5E9", color: "#1B5E20" },
   };
+  // The current wording is coloured like its level's earlier sentence.
+  FEELING_OPTIONS.forEach((o, i) => { colors[o.label] = colors[FEELING_LEGACY_LABELS[i]]; });
   const all = [];
   if (feeling) all.push(feeling);
   if (feelingTags) {
@@ -5623,15 +5625,29 @@ function getActivityType(title) {
 // 2026-09-05, worst to best); colour is whichever of white/near-black actually
 // reads on that hex, not a fixed choice - the four middle, lighter swatches
 // need dark text, the four saturated/dark ones need white.
+// The wording used until 2026-11-21 (before the shorter, conversational texts), one per
+// level. Rows already saved carry these strings, so they must keep resolving to the same
+// level and colour; the reopen code maps them to the current label (currentFeelingLabel).
+const FEELING_LEGACY_LABELS = [
+  "Slikti — ķermenis un galva bija pilnīgi negatavi treniņam, biju tuvu lēmumam to izlaist.",
+  "Grūti — treniņš prasīja vairāk piepūles nekā parasti, elpošana neregulāra, pulss paaugstināts.",
+  "Diezgan grūti — uzdevumu izpildīju, bet ar manāmu piepūli.",
+  "Zem vidējā — nedaudz smagāk nekā parasti, bet nekas dramatisks.",
+  "Normāli — būtu vēlējies justies svaigāks, taču slodze uz noguruma fona bija samērā pieņemama.",
+  "Diezgan labi — sajūta bija patīkama, treniņš aizritēja bez lielām grūtībām.",
+  "Ļoti labi — jutos fiziski un psiholoģiski pārliecināts, treniņš aizritēja viegli.",
+  "Lieliski — sen nebiju juties tik labi, pilns enerģijas un motivācijas.",
+];
+
 const FEELING_OPTIONS = [
-  { label: "Slikti — ķermenis un galva bija pilnīgi negatavi treniņam, biju tuvu lēmumam to izlaist.", bg: "#D32F2F", border: "#D32F2F", color: "#ffffff" },
-  { label: "Grūti — treniņš prasīja vairāk piepūles nekā parasti, elpošana neregulāra, pulss paaugstināts.", bg: "#F57C00", border: "#F57C00", color: "#ffffff" },
-  { label: "Diezgan grūti — uzdevumu izpildīju, bet ar manāmu piepūli.", bg: "#FFA726", border: "#FFA726", color: "#1a1a1a" },
-  { label: "Zem vidējā — nedaudz smagāk nekā parasti, bet nekas dramatisks.", bg: "#FFD54F", border: "#FFD54F", color: "#1a1a1a" },
-  { label: "Normāli — būtu vēlējies justies svaigāks, taču slodze uz noguruma fona bija samērā pieņemama.", bg: "#E0E0E0", border: "#E0E0E0", color: "#1a1a1a" },
-  { label: "Diezgan labi — sajūta bija patīkama, treniņš aizritēja bez lielām grūtībām.", bg: "#81C784", border: "#81C784", color: "#1a1a1a" },
-  { label: "Ļoti labi — jutos fiziski un psiholoģiski pārliecināts, treniņš aizritēja viegli.", bg: "#388E3C", border: "#388E3C", color: "#ffffff" },
-  { label: "Lieliski — sen nebiju juties tik labi, pilns enerģijas un motivācijas.", bg: "#1B5E20", border: "#1B5E20", color: "#ffffff" },
+  { label: "Slikti — pavisam nebija spēka, gandrīz izlaidu vai pārtraucu treniņu.", bg: "#D32F2F", border: "#D32F2F", color: "#ffffff" },
+  { label: "Ļoti grūti — katrs solis bija cīņa, jutos pārguris.", bg: "#F57C00", border: "#F57C00", color: "#ffffff" },
+  { label: "Grūti — nācās piespiesties, smagāk nekā parasti.", bg: "#FFA726", border: "#FFA726", color: "#1a1a1a" },
+  { label: "Nedaudz smagi — tiku galā, bet manāmi smagāk nekā parasti.", bg: "#FFD54F", border: "#FFD54F", color: "#1a1a1a" },
+  { label: "Normāli — tāpat kā parasti, ne labāk, ne sliktāk.", bg: "#E0E0E0", border: "#E0E0E0", color: "#1a1a1a" },
+  { label: "Labi — gāja viegli, bez lielām pūlēm.", bg: "#81C784", border: "#81C784", color: "#1a1a1a" },
+  { label: "Ļoti labi — viegli un spēcīgi, jutos svaigi.", bg: "#388E3C", border: "#388E3C", color: "#ffffff" },
+  { label: "Lieliski — vislabākā pašsajūta un pārliecība, kāda sen nav bijusi.", bg: "#1B5E20", border: "#1B5E20", color: "#ffffff" },
 ];
 
 // A saved feeling only maps back to a 1-8 level if it byte-matches one of the
@@ -5640,8 +5656,17 @@ const FEELING_OPTIONS = [
 // placed on this scale with any confidence, so it is excluded rather than
 // guessed at.
 function feelingToLevel(feeling) {
-  const idx = FEELING_OPTIONS.findIndex((o) => o.label === feeling);
+  let idx = FEELING_OPTIONS.findIndex((o) => o.label === feeling);
+  if (idx === -1) idx = FEELING_LEGACY_LABELS.indexOf(feeling);
   return idx === -1 ? null : idx + 1;
+}
+
+// A saved feeling in today's wording: an old sentence is swapped for its level's
+// current one, so reopening an old record shows its choice ticked instead of
+// silently dropping it on the next save.
+function currentFeelingLabel(feeling) {
+  const level = feelingToLevel(feeling);
+  return level ? FEELING_OPTIONS[level - 1].label : feeling;
 }
 
 // The owner's own threshold, not standard "round half up": a fractional part
@@ -5680,6 +5705,7 @@ function weekFeelingAverageBadgeHtml() {
 // dialog (group "trainingRating") and the athlete's self-log (group
 // "selfLogRating", panels/self-log.js) - one component, not two.
 function feelingScaleHtml(groupName, selectedLabel) {
+  selectedLabel = currentFeelingLabel(selectedLabel);
   const numbersHtml = FEELING_OPTIONS.map((o, i) => `
     <label class="feeling-num" style="--fbg:${o.bg};--fborder:${o.border};--fcolor:${o.color}">
       <input type="radio" name="${groupName}" value="${escapeHtml(o.label)}" ${selectedLabel === o.label ? "checked" : ""} />
@@ -6189,7 +6215,7 @@ function openPlanLogDialog(planId) {
   }
 
   if (existingLog?.feeling) {
-    const radio = logFormContent.querySelector(`input[name="trainingRating"][value="${existingLog.feeling}"]`);
+    const radio = logFormContent.querySelector(`input[name="trainingRating"][value="${currentFeelingLabel(existingLog.feeling)}"]`);
     if (radio) { radio.checked = true; showFeelingDesc(radio); }
   }
 
@@ -6333,7 +6359,7 @@ function openLogDialog(dateStr) {
   }
 
   if (existingLog?.feeling) {
-    const radio = logFormContent.querySelector(`input[name="trainingRating"][value="${existingLog.feeling}"]`);
+    const radio = logFormContent.querySelector(`input[name="trainingRating"][value="${currentFeelingLabel(existingLog.feeling)}"]`);
     if (radio) { radio.checked = true; showFeelingDesc(radio); }
   }
 
