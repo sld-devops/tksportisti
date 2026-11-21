@@ -8679,18 +8679,16 @@ input.needs-value {
   padding: 5px 14px 5px 10px;
 }
 
-/* Login window: glossy glass like the buttons - a bright upper half, a darker
-   band across the middle and a diagonal glare. */
+/* Login window: calm glass - a soft light-to-shade gradient and one faint diagonal
+   glare, no hard band (the banded version looked odd across the fields). */
 .auth-card {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.22) 49.5%, rgba(150, 162, 178, 0.3) 50%, rgba(238, 241, 246, 0.55) 100%),
-    linear-gradient(160deg, rgba(250, 251, 253, 0.88) 0%, rgba(214, 220, 228, 0.86) 100%);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.92) 0%, rgba(232, 236, 241, 0.88) 45%, rgba(204, 211, 221, 0.88) 100%);
   isolation: isolate;
   overflow: hidden;
   position: relative;
 }
 .auth-card::before {
-  background: linear-gradient(115deg, transparent 0%, transparent 30%, rgba(255, 255, 255, 0.5) 38%, rgba(255, 255, 255, 0.08) 46%, transparent 52%, transparent 100%);
+  background: linear-gradient(115deg, transparent 0%, transparent 55%, rgba(255, 255, 255, 0.35) 68%, transparent 80%, transparent 100%);
   content: "";
   inset: 0;
   pointer-events: none;
