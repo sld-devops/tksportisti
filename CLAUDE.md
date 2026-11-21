@@ -886,3 +886,7 @@ A question still waiting for the coach's answer reads just "❓ Gaida atbildi", 
 ### The answer shows with the question, not in the coach comment (2026-11-21)
 
 An answered question is a very light green box reading "✔ Atbildēts" with the answer text under it (`questionBlockHtml`, `.question-tag.is-answered`); the "↩ …" line is **still stored in the coach comment** (see above) but is never shown there. `plainComment()` strips the answer lines wherever a coach comment is displayed (plan card, day / rest-day / self-log comment, interval-history card) and `keepAnswers()` puts them back whenever a comment box is saved (`saveCommentTextarea`, `sendQuestionAnswer`); a copied plan/rest day takes the plain text only. **Any new place that shows or saves a plan's or day's coach comment must go through those two.**
+
+### Week card boxes are faint gradients; "Gaida atbildi" sits in the note box (2026-11-21)
+
+On the week card the plan box (`.plan-card-centered .task-card`) fades white to a barely-there light red, the execution boxes (`.plan-card-centered .log-card`, `.session-card.log-card`, the self-log text view) white to a barely-there light green (end of `styles.css`). A pending "❓ Gaida atbildi" is plain weight and, when the athlete's white note box comes right before it, is pulled up **inside** that box's bottom-left corner (`.log-notes:has(+ .question-tag:not(.is-answered))` adds the room, a negative top margin moves the tag) - with no note box it stays a line of its own. Relies on `:has()`.

@@ -8695,3 +8695,29 @@ input.needs-value {
   position: absolute;
   z-index: -1;
 }
+
+/* Week card: the plan box is a barely-there light red gradient, the execution box
+   a barely-there light green one (both fade from white). */
+.plan-card-centered .task-card {
+  background: linear-gradient(165deg, #ffffff 0%, #fff0f0 100%);
+}
+.plan-card-centered .log-card,
+.session-card.log-card,
+.session-card.self-log-card .self-log-text-view {
+  background: linear-gradient(165deg, #ffffff 0%, #edf8ef 100%);
+}
+
+/* "Gaida atbildi" sits inside the athlete's white note box, bottom-left, in plain
+   weight. Only when there is a note box right before it; otherwise it stays a
+   line of its own. */
+.log-notes:has(+ .question-tag:not(.is-answered)) {
+  padding-bottom: 30px;
+}
+.log-notes + .question-tag:not(.is-answered) {
+  font-weight: 400;
+  margin-bottom: 8px;
+  margin-left: 6px;
+  margin-top: -34px;
+  position: relative;
+  z-index: 1;
+}
