@@ -8746,3 +8746,14 @@ input.needs-value {
     border-width: 2.5px;
   }
 }
+
+/* The athlete's own record: the written lines are bold, centred and underlined,
+   like the main line of a planned training. */
+.self-log-text-view > div:not(.self-log-badge):not(.feeling-badge):not([class]) {
+  font-weight: 700;
+  text-align: center;
+  text-decoration: underline;
+}
+.self-log-text-view {
+  text-align: center;
+}
