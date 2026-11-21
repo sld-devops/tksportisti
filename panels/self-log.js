@@ -180,14 +180,16 @@ function renderSelfLogCard(log, dayCommentTaken) {
       ${todBadge}
       <h3>${escapeHtml(displayTitle(title))}</h3>
       <span class="plan-type-badge">${icon}</span>
-      <div class="task-card self-log-text-view">
-        <div class="self-log-badge">📝 Sportista ieraksts</div>
-        ${textHtml}
-        ${feelingBadge}
+      <div class="self-log-frame">
+        <div class="self-log-text-view">
+          <div class="self-log-badge">📝 Sportista ieraksts</div>
+          ${textHtml}
+          ${feelingBadge}
+        </div>
+        ${notesHtml}
+        ${questionBlockHtml(log)}
+        ${coachBlock}
       </div>
-      ${notesHtml}
-      ${questionBlockHtml(log)}
-      ${coachBlock}
       ${athleteIsOwner
         ? `<div class="card-actions"><div class="log-actions"><button class="edit-log-btn icon-action-btn" data-self-log-edit="${log.id}" type="button" title="Rediģēt">✏️</button><button class="log-delete-btn icon-action-btn is-delete" data-delete-log="${log.id}" type="button" title="Dzēst">✕</button></div></div>`
         : ""}

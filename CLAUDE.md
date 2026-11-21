@@ -906,3 +906,5 @@ There is **no "Atbildēt" button** any more (owner, 2026-11-21): the coach's rep
 Stacked boxes inside a week card's execution (athlete's note, question box, coach comment box) are all 10px apart (`.log-inline .log-notes`, `.self-log-card .log-notes`, `.question-tag`, last block of `styles.css`); the question box and the coach box used to touch (owner, 2026-11-21).
 
 The question box heading and the athlete's note text are centred the same way on a planned training and on the athlete's own record (`.question-tag`, `.self-log-card .log-notes`); only the answer text inside the coach's input stays left-aligned (owner, 2026-11-21).
+
+The athlete's own record keeps everything - the written lines, the note, the question box and the coach's comment box - in **one 2px frame** (`.self-log-frame` in `renderSelfLogCard`), light green like a planned training's execution box; only the title, day part and the ✏️ / ✕ icons stay outside (owner, 2026-11-21). On a *planned* training the coach's comment box lives in the plan box above; there is no coach box in the execution box, because a coach reply there would need a column on `log_entries` (see the answer notes above).

@@ -8805,3 +8805,26 @@ input.needs-value {
 .self-log-card .log-notes {
   text-align: center;
 }
+
+/* The athlete's own record: everything (the written lines, the note, the question
+   box and the coach's comment box) sits in ONE 2px frame, the same light green as
+   a planned training's execution box. */
+.session-card.self-log-card .self-log-frame {
+  background: linear-gradient(165deg, #ffffff 0%, #edf8ef 100%);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  margin-top: 8px;
+  padding: 8px;
+  text-align: center;
+}
+.session-card.self-log-card .self-log-text-view {
+  background: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+@media (min-width: 1400px) {
+  .session-card.self-log-card .self-log-frame {
+    border-width: 2.5px;
+  }
+}
