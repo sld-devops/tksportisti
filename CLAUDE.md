@@ -824,3 +824,7 @@ Also in this change: `.calendar-grid` has no `min-height` any more (it was 580px
 ### A saved entry from another year switches the year to "Visi" (2026-11-18)
 
 Records are NOT year-filtered any more (a personal record is the best ever, whatever year; owner 2026-11-18) and do not call `revealYearOf`. Tests, health journal, diary, lab and lactate tests are filtered by the sidebar year when drawn, so an entry dated 2025 saved while "2026" is selected vanished from the list - the owner read it as "it did not save" (and 2025 is not even a button: the years start at `YEAR_FIRST`). `revealYearOf(dateStr)` (`panels/year-filter.js`) is called by each panel right after it inserts: if the date's year differs from the selected one it sets the switch to "Visi", redraws (`applyYearFilter()`, not awaited) and says so in an alert. A new dated list panel needs the same call.
+
+### Past races are light bronze (2026-11-21)
+
+The "Aizvadītās sacensības" card in the week view (`.race-chip` without `.upcoming`) and the race line in the month view (`.month-race-past`, set in `renderMonthViewInline()` for anything but an upcoming race without a result) use `--bronze-bg` / `--bronze-bg-2` / `--bronze-border` / `--bronze-inner` (end of `styles.css`). Upcoming races keep their own colours.

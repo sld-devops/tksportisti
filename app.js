@@ -3525,8 +3525,10 @@ function renderMonthViewInline() {
 
       const racesHtml = dayRaces.map((r) => {
         const hasResult = !!r.result_time;
+        // Past races (anything but an upcoming one without a result) are light bronze.
+        const isPast = !(dateStr >= todayStr && !hasResult);
         return `
-        <div class="month-race">
+        <div class="month-race${isPast ? " month-race-past" : ""}">
           <span>🏁</span>
           <span class="month-race-name">${r.name}</span>
           ${r.location ? `<span class="month-race-location">${r.location}</span>` : ""}
