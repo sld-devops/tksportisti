@@ -154,6 +154,7 @@ async function refreshAthleteHealthSet() {
 
 let weekStatuses = {};
 let weekBlockTypesByAthlete = {};
+let weekFilledByAthlete = {};
 let panelCollapsed = localStorage.getItem("panelCollapsed") === "true";
 
 if (panelCollapsed) document.querySelector(".app-body")?.classList.add("panel-collapsed");
@@ -950,9 +951,10 @@ async function refreshWeekStatuses(athleteIds) {
   // after another (faster, since both are independent network requests),
   // and waits until both finish; `const [a, b] = [...]` is array
   // destructuring - it takes the results in order.
-  const [statuses, blockTypes] = await Promise.all([
+  const [statuses, blockTypes, filled] = await Promise.all([
     getWeekStatuses(athleteIds, startStr),
     getWeekBlockTypesForAthletes(athleteIds, startStr),
+    getWeekFilledStatuses(athleteIds, startStr).catch(() => ({})),
   ]);
   // Merged, never replaced: selecting an athlete refreshes that one athlete
   // (loadNonTemplateData passes a single id), and a plain assignment there threw
@@ -960,6 +962,7 @@ async function refreshWeekStatuses(athleteIds) {
   // squares until the ↻ button was pressed.
   Object.assign(weekStatuses, statuses);
   Object.assign(weekBlockTypesByAthlete, blockTypes);
+  Object.assign(weekFilledByAthlete, filled);
   maybeNotifyFullWeeks(statuses);
   renderAthleteDropdown();
 }
@@ -999,6 +1002,47 @@ function maybeNotifyFullWeeks(statuses) {
     });
   });
   if (changed) persistNotifiedFullWeeks();
+}
+
+// "Sportists ir aizpildījis nedēļu": once an athlete has dealt with every training in
+// a week - an execution logged, or "Neizpildīts treniņš" ticked - the coach gets one
+// e-mail, so a Sunday review does not have to wait for or hunt down the athlete.
+// Only for a week that is fully planned (the cross beside the athlete's name), so a
+// half-planned week can never count as finished. Sent from the athlete's browser at
+// the moment of the last save; remembered per browser (the owner cannot add a column),
+// so it goes out once per week per device. Nothing here knows about Strava.
+let notifiedWeekDone = new Set();
+try {
+  const raw = localStorage.getItem("notifiedWeekDone");
+  if (raw) notifiedWeekDone = new Set(JSON.parse(raw).slice(-60));
+} catch (e) { /* start empty */ }
+
+async function maybeNotifyWeekDone(athleteId, dateStr) {
+  try {
+    if (isCoach() || !athleteId || !dateStr) return;
+    const monday = getMonday(new Date(dateStr + "T00:00:00"));
+    const startStr = formatDateISO(monday);
+    const key = `${athleteId}|${startStr}`;
+    if (notifiedWeekDone.has(key)) return;
+    const statuses = await getWeekStatuses([athleteId], startStr);
+    if (!statuses[athleteId]?.[0]) return; // week not fully planned
+    const weekPlans = await getPlans(athleteId, startStr, formatDateISO(addDays(monday, 6)));
+    if (!weekPlans.length) return;
+    const logged = await getPlanIdsWithLogs(weekPlans.map((p) => p.id));
+    if (!weekPlans.every((p) => p.completed === false || logged.has(p.id))) return;
+    notifiedWeekDone.add(key);
+    try { localStorage.setItem("notifiedWeekDone", JSON.stringify([...notifiedWeekDone])); } catch (e) { /* ignore */ }
+    const end = addDays(monday, 6);
+    const range = `${monday.getDate()}.${monday.getMonth() + 1}.–${end.getDate()}.${end.getMonth() + 1}.`;
+    const who = currentProfile?.full_name || "Sportists";
+    queueNotificationEmail("week-done:" + key, {
+      target: "coach",
+      subject: `Nedēļa aizpildīta: ${who} (${range})`,
+      message: `${who} ir aizpildījis visus nedēļas ${range} treniņus.\n\nAtver lietotni: ${NOTIFY_APP_URL}`,
+    });
+  } catch (e) {
+    console.error("week-done notification failed", e);
+  }
 }
 
 // Awaits a promise and returns `fallback` if it fails, so one failed query never
@@ -1255,6 +1299,9 @@ function renderAthleteDropdown() {
         const blockType = blockTypes[i];
         const classes = ["week-slot"];
         if (full) classes.push("week-slot-done");
+        // The athlete has dealt with every training of a fully planned week: only the cross turns green.
+        const filled = full && !!weekFilledByAthlete[athleteId]?.[i];
+        if (filled) classes.push("week-slot-filled");
         const doneKey = `${athleteId}:${i}`;
         if (full && lastWeekDone[doneKey] === false) classes.push("week-slot-just-done");
         nextWeekDone[doneKey] = !!full;
@@ -1271,7 +1318,7 @@ function renderAthleteDropdown() {
         else if (!full) classes.push("week-slot-no-plans");
         // The box is empty; a finished week's cross is drawn by CSS off
         // .week-slot-done, so it takes the block type's colour by itself.
-        return `<span class="${classes.join(" ")}"></span>`;
+        return `<span class="${classes.join(" ")}"${filled ? ' title="Sportists ir aizpildījis nedēļu"' : ""}></span>`;
       })
       .join("");
   }
@@ -5410,6 +5457,7 @@ calendarGrid.addEventListener("change", async (event) => {
     } else if (completed) {
       cancelNotificationEmail("plan-notcompleted:" + planId);
     }
+    if (!completed && plan) maybeNotifyWeekDone(plan.athlete_id, plan.date);
     await refreshAthleteNotCompletedSet();
     render();
   } catch (e) {
@@ -5898,6 +5946,7 @@ saveLogBtn.addEventListener("click", async () => {
           await updatePlan(logDialogPlanId, { date: logDialogDate });
         }
       }
+      maybeNotifyWeekDone(athleteId, logDialogDate); // not awaited: never holds up the save
     } else {
       // This dialog owns exactly one row: the old day-level, plan-less log it
       // was opened from. It used to clear *every* log entry for the date, which

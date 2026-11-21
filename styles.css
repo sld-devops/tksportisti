@@ -8318,3 +8318,11 @@ input.needs-value {
     margin-right: 16px;
   }
 }
+
+/* The athlete has logged (or ticked "not done") every training of a fully planned week:
+   only the cross turns green. Frame and fill stay in the week type's colour. Must come
+   after the block-type rules above, which set the cross colour via `color`. */
+.week-slot.week-slot-filled::before,
+.week-slot.week-slot-filled::after {
+  background: #2f9e44;
+}

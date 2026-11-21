@@ -870,6 +870,55 @@ async function getWeekStatuses(athleteIds, weekStartStr) {
   return statuses;
 }
 
+// Per athlete, for the same four weeks as getWeekStatuses(): has the athlete dealt with
+// every planned training - an execution logged, or "Neizpildīts treniņš" ticked? A week
+// with no plans is false. The caller only draws it on weeks that are also fully planned.
+// Log rows are read by date (a plan's date follows its log), paged because PostgREST
+// returns at most 1000 rows per request.
+async function getWeekFilledStatuses(athleteIds, weekStartStr) {
+  if (!athleteIds.length) return {};
+  const sp = weekStartStr.split("-").map(Number);
+  const startDate = new Date(sp[0], sp[1] - 1, sp[2]);
+  const endDate = new Date(startDate);
+  endDate.setDate(endDate.getDate() + 27);
+  const endStr = isoLocal(endDate);
+
+  const plansRes = await supabase
+    .from("plans")
+    .select("id, athlete_id, date, completed")
+    .in("athlete_id", athleteIds)
+    .gte("date", weekStartStr)
+    .lte("date", endStr);
+  const logged = new Set();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from("log_entries")
+      .select("plan_id")
+      .in("athlete_id", athleteIds)
+      .not("plan_id", "is", null)
+      .gte("date", weekStartStr)
+      .lte("date", endStr)
+      .range(from, from + 999);
+    if (error || !data) break;
+    data.forEach((r) => logged.add(r.plan_id));
+    if (data.length < 1000) break;
+  }
+
+  const result = {};
+  athleteIds.forEach((id) => { result[id] = [0, 1, 2, 3].map(() => ({ n: 0, open: 0 })); });
+  (plansRes.data || []).forEach((p) => {
+    const slot = result[p.athlete_id];
+    if (!slot) return;
+    const pp = p.date.split("-").map(Number);
+    const w = Math.floor(Math.round((new Date(pp[0], pp[1] - 1, pp[2]) - startDate) / 86400000) / 7);
+    if (w < 0 || w > 3) return;
+    slot[w].n += 1;
+    if (p.completed !== false && !logged.has(p.id)) slot[w].open += 1;
+  });
+  Object.keys(result).forEach((id) => { result[id] = result[id].map((c) => c.n > 0 && c.open === 0); });
+  return result;
+}
+
 async function getWeekBlockTypesForAthletes(athleteIds, weekStartStr) {
   if (!athleteIds.length) return {};
   const startParts = weekStartStr.split("-").map(Number);
