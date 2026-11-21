@@ -865,6 +865,6 @@ The edit-training dialog has the same choice too: "Dienas daļa" radios (`epTodG
 
 Was CSS `gold` (#ffd700); a first try at #d4a017 looked brown and too close to the orange "Slodze", so it is a warm yellow-gold in between. The green "athlete filled the week" cross barely showed on it. `--week-gold: #e6c200` (top of `styles.css`) now colours the week box frame and tint, the "Atpūta" radio when chosen, its week label, the copy-week row and `.week-block-rest`. **Not `--rest`**: that name already exists further down `:root` as the teal rest colour, and a second declaration silently won (the gold came out dark green on the first try). Checked on a mock of 25 athletes.
 
-### The day-part add buttons are neutral, like "Ieplānot brīvdienu" (2026-11-21)
+### A silver line sits between the day-part buttons and "Ieplānot brīvdienu" (2026-11-21)
 
-"Ieplānot no rīta / pusdienā / vakarā" lost their yellow / blue / pink and now use the rest-day button's tint (`--rest-bg`, `--rest-border`, `--rest` text; last block of `styles.css`), with a thin silver line between them and the rest-day button (`:has(+ .rest-day-toggle-btn)`, so it shows only when that button follows). This supersedes the "three places must agree" note for the **buttons**: the badge and the radio labels keep the time-of-day colours.
+Only when the rest-day button follows (`.time-of-day-buttons:has(+ .rest-day-toggle-btn)`, last block of `styles.css`). The three day-part buttons keep their yellow / blue / pink: the owner briefly had them made neutral and asked for the colours back the same day.
