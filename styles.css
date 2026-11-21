@@ -8326,3 +8326,25 @@ input.needs-value {
 .week-slot.week-slot-filled::after {
   background: #2f9e44;
 }
+
+/* Week dates above the four boxes: day over month, one narrow column per box, a thin
+   line between columns and this week's column darker, so each date clearly belongs to
+   the box under it. */
+.athlete-week-header .week-col-label {
+  border-left: 1px solid #aab3be;
+  color: #7b8591;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.66rem;
+  height: 24px;
+  justify-content: center;
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+.athlete-week-header .week-col-label:first-child {
+  border-left-color: transparent;
+}
+.athlete-week-header .week-col-label.is-this-week {
+  color: var(--ink);
+  font-weight: 800;
+}

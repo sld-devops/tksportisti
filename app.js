@@ -1343,11 +1343,11 @@ function renderAthleteDropdown() {
   const weekColBase = getMonday(new Date());
   const weekColLabels = [0, 7, 14, 21].map((o) => {
     const d = addDays(weekColBase, o);
-    return `${d.getDate()}.${d.getMonth() + 1}.`;
+    return `<span>${d.getDate()}.</span><span>${d.getMonth() + 1}.</span>`;
   });
   const weekHeader = `<div class="athlete-week-header"><span class="athlete-name"></span>` +
     `<span class="athlete-indicators">` +
-    weekColLabels.map((l) => `<span class="week-col-label">${l}</span>`).join("") +
+    weekColLabels.map((l, i) => `<span class="week-col-label${i === 0 ? " is-this-week" : ""}">${l}</span>`).join("") +
     `</span></div>`;
 
   list.innerHTML = weekHeader + athletes
