@@ -3285,14 +3285,14 @@ function renderWeekComments() {
       </label>
       <label>
         <span class="ws-comment-head">Sportista komentārs par aizvadīto/gaidāmo nedēļu</span>
-        <textarea id="wsAthleteComment" rows="3" ${isAthleteView ? "" : "disabled"}>${athleteComment}</textarea>
+        <textarea id="wsAthleteComment" rows="1" ${isAthleteView ? "" : "disabled"}>${athleteComment}</textarea>
       </label>
       ${weekFeelingAverageBadgeHtml()}
     </div>
   `;
 
-  // The coach's two parts are as tall as their text needs.
-  box.querySelectorAll(".ws-coach-parts textarea").forEach((ta) => {
+  // The coach's two parts and the athlete's box are as tall as their text needs.
+  box.querySelectorAll(".ws-coach-parts textarea, #wsAthleteComment").forEach((ta) => {
     const fit = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
     ta.addEventListener("input", fit);
     fit();

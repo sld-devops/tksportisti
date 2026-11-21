@@ -8293,13 +8293,9 @@ input.needs-value {
 .ws-comments > label {
   align-content: start;
 }
-.ws-comments > label + label {
-  grid-template-rows: auto 1fr;
-}
-/* The athlete's single box stretches to the height of the coach's. */
-@media (min-width: 721px) {
-  .ws-comments > label:last-of-type textarea {
-    height: 100%;
-    min-height: 150px;
-  }
+.ws-comments > label textarea#wsAthleteComment {
+  /* As tall as the coach's empty two-part box beside it; grows with the text. */
+  min-height: 91px;
+  overflow: hidden;
+  resize: none;
 }
