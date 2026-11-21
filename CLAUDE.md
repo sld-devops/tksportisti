@@ -922,3 +922,5 @@ Week-card gaps were tightened by about 3px everywhere (card padding 9px, boxes 6
 ### The edit-training dialog is a glass panel of cards (2026-11-21)
 
 `#editPlanDialog` has a light grey glass background and each part in its own card: `.ep-top-card` (type, icons, day part, nutrition - a wrapper added in `index.html` around the first three controls, no JS touches it), Iesildīšanās, Pamatdaļa, Atsildīšanās and `.ep-preview-card`; the side padding is 14px instead of 24px. Last block of `styles.css`; it replaces the dashed frames inside this dialog only (the builder keeps its dashed ones). Dialogs are not captured by `--screenshot`: a probe copies the dialog's markup into a plain fixed `div` with the same id and classes to look at it.
+
+"Sacensību uzturs" now sits **under** Naglenes / Sacensību apavi, on its own line, in both the builder (`#raceNutritionRow`, inside `.main-content-column`) and the edit dialog (`#epRaceNutritionRow`, inside `.ep-main-column`), no longer first / in the top card (owner, 2026-11-21). Same ids, so no JS changed; `display: flex` is set only `:not([hidden])` because an id rule would otherwise beat `[hidden]`.

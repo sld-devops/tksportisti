@@ -8933,3 +8933,9 @@ input.needs-value {
 #editPlanDialog .ep-top-card .checkbox-row {
   justify-self: start;
 }
+
+/* "Sacensību uzturs" sits under Naglenes / Sacensību apavi, on a line of its own. */
+#raceNutritionRow:not([hidden]),
+#epRaceNutritionRow:not([hidden]) {
+  display: flex;
+}

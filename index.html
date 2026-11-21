@@ -47,7 +47,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=996" />
+    <link rel="stylesheet" href="styles.css?v=997" />
   </head>
   <body>
     <div id="authView">
@@ -408,10 +408,6 @@
                       </label>
                     </div>
                     <div class="main-content-column">
-                      <label class="checkbox-row" id="raceNutritionRow" hidden>
-                        <input id="raceNutrition" type="checkbox" />
-                        <span>Sacensību uzturs</span>
-                      </label>
                       <label class="checkbox-row" id="spikesRow" hidden>
                         <input id="spikes" type="checkbox" />
                         <span>Naglenes</span>
@@ -419,6 +415,10 @@
                       <label class="checkbox-row" id="raceShoesRow" hidden>
                         <input id="raceShoes" type="checkbox" />
                         <span>Sacensību apavi</span>
+                      </label>
+                      <label class="checkbox-row" id="raceNutritionRow" hidden>
+                        <input id="raceNutrition" type="checkbox" />
+                        <span>Sacensību uzturs</span>
                       </label>
                       <div id="intervalFields">
                         <p class="section-label">Pamatdaļa</p>
@@ -697,10 +697,6 @@
           </div>
         </div>
 
-        <label class="checkbox-row" id="epRaceNutritionRow">
-          <input id="epRaceNutrition" type="checkbox" />
-          <span>Sacensību uzturs</span>
-        </label>
         </div>
 
         <div id="epWarmupSection">
@@ -782,6 +778,11 @@
         <label class="checkbox-row" id="epRaceShoesRow" hidden>
           <input id="epRaceShoes" type="checkbox" />
           <span>Sacensību apavi</span>
+        </label>
+
+        <label class="checkbox-row" id="epRaceNutritionRow">
+          <input id="epRaceNutrition" type="checkbox" />
+          <span>Sacensību uzturs</span>
         </label>
 
         <label id="epFreeTextRow" hidden>
