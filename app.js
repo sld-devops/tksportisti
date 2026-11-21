@@ -1001,6 +1001,15 @@ function maybeNotifyFullWeeks(statuses) {
   if (changed) persistNotifiedFullWeeks();
 }
 
+// Awaits a promise and returns `fallback` if it fails, so one failed query never
+// stops the rest. TOP LEVEL on purpose: it used to be declared inside
+// loadNonTemplateData(), so applyYearFilter() and loadWeekOverviewPlanData()
+// called a function that did not exist in their scope - the year switch then
+// threw before redrawing anything and the sidebar lists kept the old year.
+async function safeGet(promise, fallback) {
+  try { return await promise; } catch (e) { return fallback; }
+}
+
 async function loadNonTemplateData() {
   const athleteId = getSelectedAthleteId();
   if (!athleteId) return;
@@ -1011,9 +1020,6 @@ async function loadNonTemplateData() {
   const weekEnd = getWeekEnd(weekStart);
   const weekStartStr = formatDateISO(weekStart);
   const weekEndStr = formatDateISO(weekEnd);
-  async function safeGet(promise, fallback) {
-    try { return await promise; } catch (e) { return fallback; }
-  }
 
   const [
     plansRes,
@@ -3662,21 +3668,16 @@ function render() {
     } else {
       renderMonthViewInline();
     }
-    renderProfile();
-    renderHrZones();
-    renderThresholds();
-    renderPaceHrMap();
-    renderIntervalHistory();
-    renderRecords();
-    renderRestrictions();
-    renderDiary();
-    renderSelfTests();
-    renderPolarTests();
-    renderHealthJournal();
-    renderLabTests();
-    renderRuffierTests();
-    renderLactateTests();
-    renderAdminAthleteList();
+    // Each sidebar panel redraws in its own try/catch: one that throws must not
+    // leave every panel after it showing the old state (what happened when the
+    // year switch failed). The error is still logged.
+    [
+      renderProfile, renderHrZones, renderThresholds, renderPaceHrMap, renderIntervalHistory,
+      renderRecords, renderRestrictions, renderDiary, renderSelfTests, renderPolarTests,
+      renderHealthJournal, renderLabTests, renderRuffierTests, renderLactateTests, renderAdminAthleteList,
+    ].forEach((panelRender) => {
+      try { panelRender(); } catch (e) { console.error("Panel redraw failed:", panelRender.name, e); }
+    });
   } else {
     calendarGrid.innerHTML = '<p class="empty-state">Nav sportistu. Pievienojiet lietotājus.</p>';
     document.getElementById("monthGridInline").innerHTML = '<p class="empty-state">Nav sportistu. Pievienojiet lietotājus.</p>';
