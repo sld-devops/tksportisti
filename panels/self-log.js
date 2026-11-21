@@ -169,9 +169,9 @@ function renderSelfLogCard(log, dayCommentTaken) {
   let coachBlock = "";
   if (!dayCommentTaken) {
     if (activeRole === "coach") {
-      coachBlock = `<div class="comment-label">Trenera komentārs</div><textarea class="inline-comment" data-comment-day="${log.date}" placeholder="Komentārs...">${escapeHtml(plainComment(dayNote?.coach_comment) || "")}</textarea>`;
+      coachBlock = `<textarea class="inline-comment" data-comment-day="${log.date}" placeholder="Trenera komentārs...">${escapeHtml(plainComment(dayNote?.coach_comment) || "")}</textarea>`;
     } else if (plainComment(dayNote?.coach_comment)) {
-      coachBlock = `<div class="comment-label">Trenera komentārs</div><div class="log-notes">${escapeHtml(plainComment(dayNote.coach_comment))}</div>`;
+      coachBlock = `<div class="log-notes">${escapeHtml(plainComment(dayNote.coach_comment))}</div>`;
     }
   }
 
