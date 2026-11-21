@@ -8205,3 +8205,10 @@ input.needs-value {
 .month-self-mark {
   margin-right: 1px;
 }
+
+/* The framed main-part box on a plan card (e.g. "45min"): a slightly thicker outer line.
+   Padding is one pixel smaller so the box keeps its size. */
+.plan-card-centered .task-card {
+  border-width: 2px;
+  padding: 7px;
+}
