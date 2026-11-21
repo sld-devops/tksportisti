@@ -8472,3 +8472,32 @@ input.needs-value {
     padding-top: 68px;
   }
 }
+
+/* The week's average self-assessment sits in the bottom-right corner of the
+   athlete's comment box, mirroring "Nedēļa apskatīta" in the coach's box. */
+.ws-athlete-box {
+  position: relative;
+}
+.ws-athlete-box.has-feeling #wsAthleteComment {
+  padding-bottom: 32px;
+}
+.ws-feeling-corner {
+  align-items: center;
+  bottom: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  justify-content: flex-end;
+  left: 10px;
+  pointer-events: none;
+  position: absolute;
+  right: 10px;
+}
+.ws-feeling-corner .week-feeling-caption {
+  font-size: 0.68rem;
+  margin: 0;
+}
+.ws-feeling-corner .week-feeling-badge {
+  font-size: 0.72rem;
+  padding: 1px 10px;
+}

@@ -3330,6 +3330,7 @@ function renderWeekComments() {
   const reviewedHome = document.querySelector(".week-reviewed-row");
   if (reviewedWrap && reviewedHome && reviewedWrap.parentElement !== reviewedHome) reviewedHome.appendChild(reviewedWrap);
 
+  const feelingBadge = weekFeelingAverageBadgeHtml();
   box.innerHTML = `
     <div class="ws-comments">
       <div class="ws-coach-field">
@@ -3341,9 +3342,11 @@ function renderWeekComments() {
       </div>
       <label>
         <span class="ws-comment-head">Sportista komentārs par aizvadīto/gaidāmo nedēļu</span>
-        <textarea id="wsAthleteComment" rows="1" ${isAthleteView ? "" : "disabled"}>${athleteComment}</textarea>
+        <div class="ws-athlete-box${feelingBadge ? " has-feeling" : ""}">
+          <textarea id="wsAthleteComment" rows="1" ${isAthleteView ? "" : "disabled"}>${athleteComment}</textarea>
+          ${feelingBadge}
+        </div>
       </label>
-      ${weekFeelingAverageBadgeHtml()}
     </div>
   `;
 
@@ -5861,7 +5864,7 @@ function weekFeelingAverageBadgeHtml() {
   const avg = levels.reduce((a, b) => a + b, 0) / levels.length;
   const opt = FEELING_OPTIONS[roundFeelingLevel(avg) - 1];
   const word = opt.label.split("—")[0].trim();
-  return `<div class="week-feeling-badge-wrap">
+  return `<div class="ws-feeling-corner">
     <div class="week-feeling-caption">Nedēļas vidējais pašnovērtējums</div>
     <div class="week-feeling-badge" style="background:${opt.bg};border-color:${opt.border};color:${opt.color}">${avg.toFixed(1)} - ${escapeHtml(word)}</div>
   </div>`;
