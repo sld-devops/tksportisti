@@ -6443,9 +6443,11 @@ function openPlanLogDialog(planId) {
   });
   html += `</div>`;
 
+  html += `<div class="dlg-card log-extra-card">`;
   html += getRatingHtml(plan.title, plan.custom_icon);
   html += `<div class="comment-label">Papildus komentāri un piezīmes par treniņa norisi</div><textarea class="inline-comment" id="logAthleteComment" rows="5"></textarea>`;
   html += logQuestionCheckboxHtml(loggedQuestion(existingLog));
+  html += `</div>`;
   logFormContent.innerHTML = html;
 
   if (existingLog?.log_data) {
@@ -6587,9 +6589,11 @@ function openLogDialog(dateStr) {
     html += `</div>`;
   });
 
+  html += `<div class="dlg-card log-extra-card">`;
   html += getRatingHtml(dayPlans[0].title, dayPlans[0].custom_icon);
   html += `<div class="comment-label">Papildus komentāri un piezīmes par treniņa norisi</div><textarea class="inline-comment" id="logAthleteComment" rows="5"></textarea>`;
   html += logQuestionCheckboxHtml(loggedQuestion(existingLog));
+  html += `</div>`;
   logFormContent.innerHTML = html;
 
   if (existingLog?.log_data) {

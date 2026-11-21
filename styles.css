@@ -8939,3 +8939,45 @@ input.needs-value {
 #epRaceNutritionRow:not([hidden]) {
   display: flex;
 }
+
+/* ===== One look for every dialog (owner, 2026-11-21) =====
+   A light grey glass panel, the fields in glass cards, little white at the sides.
+   dialog-cards.js wraps each form's fields in .dlg-card; the edit-training dialog
+   and the log dialog have their own cards (see above / the builders in app.js). */
+.session-dialog {
+  background: linear-gradient(180deg, #e9edf2 0%, #d9dfe7 100%);
+}
+.session-dialog form {
+  padding: 12px 14px 12px;
+}
+.dlg-card,
+#logDialog .log-plan-block,
+#logDialog #logFormContent > .log-tod-picker,
+#logDialog #logFormContent > label.field-label {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f4f8 100%);
+  border: 1px solid #b4bcc7;
+  border-radius: 10px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 2px 5px rgba(0, 0, 0, 0.14);
+  padding: 12px 14px;
+}
+.dlg-card {
+  display: grid;
+  gap: 14px;
+}
+#logDialog #logFormContent {
+  display: grid;
+  gap: 10px;
+}
+
+/* Inside the log dialog's cards the first heading needs no divider line above it. */
+#logFormContent .log-tod-picker > .comment-label:first-child,
+#logFormContent .log-extra-card > :first-child.comment-label {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+#logFormContent .log-extra-card > :first-child {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}

@@ -32,7 +32,7 @@ const probePath = argVal("--probe");
 // (/tmp/claude-.../scratchpad), so this always stages under ~/.cache - see
 // CLAUDE.md "Verifying in a headless browser".
 mkdirSync(stage, { recursive: true });
-for (const item of ["index.html", "styles.css", "db.js", "auth.js", "app.js", "panels", "images", "date-picker.js"]) {
+for (const item of ["index.html", "styles.css", "db.js", "auth.js", "app.js", "panels", "images", "date-picker.js", "dialog-cards.js"]) {
   cpSync(path.join(REPO_ROOT, item), path.join(stage, item), { recursive: true });
 }
 
