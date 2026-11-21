@@ -868,3 +868,7 @@ Was CSS `gold` (#ffd700); a first try at #d4a017 looked brown and too close to t
 ### A silver line sits between the day-part buttons and "Ieplānot brīvdienu" (2026-11-21)
 
 Only when the rest-day button follows (`.time-of-day-buttons:has(+ .rest-day-toggle-btn)`, last block of `styles.css`). The three day-part buttons keep their yellow / blue / pink: the owner briefly had them made neutral and asked for the colours back the same day.
+
+### "Nedēļa apskatīta" sits inside the coach's comment box (2026-11-21)
+
+Small, in the bottom-right corner of the two-part `.ws-coach-parts` box (owner's request); it no longer floats over the card's top-left. The label is still the one static element from `index.html`, **moved by `renderWeekComments()`**: before the `innerHTML` swap it is put back in `.week-reviewed-row`, afterwards appended into `.ws-coach-parts`, so its listener survives. The coach's field is now a `div.ws-coach-field`, not a `<label>` (a label inside a label would forward clicks to the textarea). The red line under the first part was its own focus outline clipped by the box; the focus ring now goes round the whole box (`:focus-within`). The card's top padding is only reserved while the average-feeling badge exists.

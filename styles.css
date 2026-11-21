@@ -8390,3 +8390,85 @@ input.needs-value {
   border-bottom: 1px solid #b4bcc7;
   padding-bottom: 6px;
 }
+
+/* Coach weekly comment: the focus ring goes round the whole two-part box (the
+   inner textareas' own outline was clipped by the box and left one red line
+   under the first part), and "Nedēļa apskatīta" sits small in the box's
+   bottom-right corner. */
+.ws-comments .ws-coach-parts textarea:focus {
+  border-color: transparent;
+  box-shadow: none;
+  outline: none;
+}
+.ws-comments .ws-coach-parts textarea + textarea {
+  border-top: 1px solid #7b8591;
+}
+.ws-coach-parts:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(201, 31, 47, 0.12);
+}
+.ws-coach-field {
+  align-content: start;
+  display: grid;
+  gap: 6px;
+}
+.ws-coach-parts {
+  position: relative;
+}
+.ws-coach-parts #wsCoachCommentAfter {
+  padding-right: 150px;
+}
+.ws-comments .ws-coach-parts .ws-header-reviewed {
+  align-items: center;
+  display: flex;
+  background: transparent;
+  border: 0;
+  bottom: 6px;
+  box-shadow: none;
+  font-size: 0.72rem;
+  gap: 4px;
+  padding: 0;
+  position: absolute;
+  right: 10px;
+}
+.ws-comments .ws-coach-parts .ws-header-reviewed[hidden] {
+  display: none;
+}
+.ws-coach-parts #weekReviewedCheckbox {
+  height: 15px;
+  width: 15px;
+  border-width: 1.5px;
+}
+/* The checkbox no longer hangs over the card's top edge, so that room is only
+   needed for the average-feeling badge. */
+.ws-comments {
+  padding-top: 14px;
+}
+.ws-comments:has(.week-feeling-badge-wrap) {
+  padding-top: 48px;
+}
+@media (max-width: 720px) {
+  .ws-coach-parts #wsCoachCommentAfter {
+    padding-bottom: 28px;
+    padding-right: 10px;
+  }
+  .ws-comments,
+  .week-comments-wrap:has(#weekReviewedWrap) .ws-comments {
+    padding-top: 14px;
+  }
+  .ws-comments:has(.week-feeling-badge-wrap),
+  .week-comments-wrap:has(#weekReviewedWrap) .ws-comments:has(.week-feeling-badge-wrap),
+  .week-comments-wrap:has(#weekReviewedWrap[hidden]) .ws-comments:has(.week-feeling-badge-wrap) {
+    padding-top: 52px;
+  }
+  .week-comments-wrap .week-feeling-badge-wrap {
+    top: 12px;
+  }
+}
+@media (max-width: 400px) {
+  .ws-comments:has(.week-feeling-badge-wrap),
+  .week-comments-wrap:has(#weekReviewedWrap) .ws-comments:has(.week-feeling-badge-wrap),
+  .week-comments-wrap:has(#weekReviewedWrap[hidden]) .ws-comments:has(.week-feeling-badge-wrap) {
+    padding-top: 68px;
+  }
+}

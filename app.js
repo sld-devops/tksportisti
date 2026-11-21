@@ -3323,15 +3323,22 @@ function renderWeekComments() {
   const athleteComment = s.athlete_comment ?? "";
   const coachOff = activeRole === "coach" ? "" : "disabled";
 
+  // "Nedēļa apskatīta" lives in the bottom-right corner of the coach's box, i.e.
+  // inside the markup replaced below. Put it back in its static home first so the
+  // swap cannot destroy it (and its listener); it is moved in again afterwards.
+  const reviewedWrap = document.getElementById("weekReviewedWrap");
+  const reviewedHome = document.querySelector(".week-reviewed-row");
+  if (reviewedWrap && reviewedHome && reviewedWrap.parentElement !== reviewedHome) reviewedHome.appendChild(reviewedWrap);
+
   box.innerHTML = `
     <div class="ws-comments">
-      <label>
+      <div class="ws-coach-field">
         <span class="ws-comment-head">Trenera komentārs par aizvadīto/gaidāmo nedēļu</span>
         <div class="ws-coach-parts">
           <textarea id="wsCoachComment" rows="1" placeholder="Pirms nedēļas: ko vēlos sasniegt" ${coachOff}>${coachBefore}</textarea>
           <textarea id="wsCoachCommentAfter" rows="1" placeholder="Pēc nedēļas: par paveikto" ${coachOff}>${coachAfter}</textarea>
         </div>
-      </label>
+      </div>
       <label>
         <span class="ws-comment-head">Sportista komentārs par aizvadīto/gaidāmo nedēļu</span>
         <textarea id="wsAthleteComment" rows="1" ${isAthleteView ? "" : "disabled"}>${athleteComment}</textarea>
@@ -3346,6 +3353,9 @@ function renderWeekComments() {
     ta.addEventListener("input", fit);
     fit();
   });
+
+  const coachParts = box.querySelector(".ws-coach-parts");
+  if (reviewedWrap && coachParts) coachParts.appendChild(reviewedWrap);
 
   renderWeekReviewed();
 }
