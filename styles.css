@@ -8981,3 +8981,11 @@ input.needs-value {
   margin-top: 0;
   padding-top: 0;
 }
+
+/* "⇄ no 19.11." badge: the same 7px gap below it as between the other boxes. */
+.calendar-grid .switch-badge {
+  margin-bottom: 7px;
+}
+.switch-badge + .inline-comment {
+  margin-top: 7px;
+}

@@ -928,3 +928,5 @@ Week-card gaps were tightened by about 3px everywhere (card padding 9px, boxes 6
 ### Every dialog has the same glass look (2026-11-21)
 
 `.session-dialog` is a light grey glass panel; its fields sit in glass cards (`.dlg-card`) and the buttons below them. **`dialog-cards.js` (loaded after `date-picker.js`) wraps each form's children before `.dialog-actions` in a `.dlg-card` at load** - the nodes are moved, so ids and listeners keep working; the edit-training dialog (hand-written cards in `index.html`) and the log dialog are skipped. The log dialog's cards are CSS on its existing parts (date, day part, `.log-plan-block`) plus a `.dlg-card.log-extra-card` the two builders in `app.js` wrap around rating + comment + question. A **new dialog** just needs `session-dialog`, a `<form>` and a `.dialog-actions` row. The run skill's `driver.mjs` now also stages `dialog-cards.js` (it copies a fixed file list - add any new top-level script there).
+
+The moved-plan badge ("⇄ no 19.11.") has the same 7px gap below it as the boxes in a week card (`.calendar-grid .switch-badge`, `.switch-badge + .inline-comment`; owner, 2026-11-21).
