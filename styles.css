@@ -8789,3 +8789,19 @@ input.needs-value {
 .log-notes + .inline-comment {
   margin-top: 10px;
 }
+
+/* The question box is the same on a planned training and on the athlete's own
+   record: heading centred, the same width and type size. */
+.question-tag {
+  box-sizing: border-box;
+  font-size: 0.68rem;
+  text-align: center;
+  width: 100%;
+}
+.question-tag .question-answer-input,
+.question-tag .question-answer-text {
+  text-align: left;
+}
+.self-log-card .log-notes {
+  text-align: center;
+}

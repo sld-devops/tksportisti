@@ -904,3 +904,5 @@ There is **no "Atbildēt" button** any more (owner, 2026-11-21): the coach's rep
 **Supersedes the "Gaida atbildi" notes above** (owner, 2026-11-21): an unanswered question is the same box as an answered one, headed "? Neatbildēts" (a plain black ?, not the emoji) on the plan box's light-red gradient (`.question-tag.is-pending`), with the coach's reply input inside it; the athlete sees just the heading. It is no longer tucked into the note box (the `:has()` rules for that are gone).
 
 Stacked boxes inside a week card's execution (athlete's note, question box, coach comment box) are all 10px apart (`.log-inline .log-notes`, `.self-log-card .log-notes`, `.question-tag`, last block of `styles.css`); the question box and the coach box used to touch (owner, 2026-11-21).
+
+The question box heading and the athlete's note text are centred the same way on a planned training and on the athlete's own record (`.question-tag`, `.self-log-card .log-notes`); only the answer text inside the coach's input stays left-aligned (owner, 2026-11-21).
