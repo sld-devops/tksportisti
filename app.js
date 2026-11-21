@@ -2302,9 +2302,10 @@ function questionBlockHtml(log) {
     ? `<div class="question-tag is-answered"><div>\u2714 Atbildēts</div>${activeRole === "coach"
       ? `<input class="question-answer-input" data-question-edit="${log.id}" data-original="${escapeHtml(answers.join(" / "))}" type="text" maxlength="300" value="${escapeHtml(answers.join(" / "))}" title="Spied, lai labotu atbildi" />`
       : answers.map((t) => `<div class="question-answer-text">${escapeHtml(t)}</div>`).join("")}</div>`
-    : `<div class="question-tag">\u2753 Gaida atbildi</div>`;
-  if (answered || activeRole !== "coach") return tag;
-  return `${tag}<div class="question-reply"><input class="question-reply-input" data-question-input="${log.id}" type="text" placeholder="Īsa atbilde..." maxlength="300" /></div>`;
+    : `<div class="question-tag is-pending"><div>? Neatbildēts</div>${activeRole === "coach"
+      ? `<input class="question-answer-input" data-question-input="${log.id}" type="text" placeholder="Īsa atbilde..." maxlength="300" />`
+      : ""}</div>`;
+  return tag;
 }
 
 const LOG_TOD_OPTIONS = [

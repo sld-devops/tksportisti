@@ -8707,20 +8707,6 @@ input.needs-value {
   background: linear-gradient(165deg, #ffffff 0%, #edf8ef 100%);
 }
 
-/* "Gaida atbildi" sits inside the athlete's white note box, bottom-left, in plain
-   weight. Only when there is a note box right before it; otherwise it stays a
-   line of its own. */
-.log-notes:has(+ .question-tag:not(.is-answered)) {
-  padding-bottom: 30px;
-}
-.log-notes + .question-tag:not(.is-answered) {
-  font-weight: 400;
-  margin-bottom: 8px;
-  margin-left: 6px;
-  margin-top: -34px;
-  position: relative;
-  z-index: 1;
-}
 
 /* Both week-card boxes (plan and execution) have a 2px frame. */
 .plan-card-centered .task-card,
@@ -8769,4 +8755,21 @@ input.needs-value {
   min-width: 0;
   padding: 3px 6px;
   width: 100%;
+}
+
+/* Not answered yet: the same box as an answered one, in the light red of the plan
+   box, headed "? Neatbildēts" (plain black question mark). */
+.question-tag.is-pending {
+  background: linear-gradient(165deg, #ffffff 0%, #fff0f0 100%);
+  border-color: #4a5560;
+  color: var(--ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px 4px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.question-tag.is-answered {
+  width: 100%;
+  box-sizing: border-box;
 }

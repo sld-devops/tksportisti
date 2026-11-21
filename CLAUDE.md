@@ -900,3 +900,5 @@ The written lines of an athlete's own record (`.self-log-text-view`) are bold, c
 On the athlete's own record the coach comment box has **no caption above it**; its placeholder reads "Trenera komentārs..." like the planned training's box (owner, 2026-11-21 - a small caption on both was tried and dropped the same day). The athlete's read-only version of that comment is plain text with no caption either.
 
 There is **no "Atbildēt" button** any more (owner, 2026-11-21): the coach's reply box saves on Enter or when it loses focus (`sendNewQuestionAnswer()`, `data-sending` stops a double send while the first is in flight).
+
+**Supersedes the "Gaida atbildi" notes above** (owner, 2026-11-21): an unanswered question is the same box as an answered one, headed "? Neatbildēts" (a plain black ?, not the emoji) on the plan box's light-red gradient (`.question-tag.is-pending`), with the coach's reply input inside it; the athlete sees just the heading. It is no longer tucked into the note box (the `:has()` rules for that are gone).
