@@ -2280,7 +2280,7 @@ function logQuestionCheckboxHtml(checked) {
 function questionBlockHtml(log) {
   if (!loggedQuestion(log)) return "";
   const answered = questionAnswered(log);
-  const tag = `<div class="question-tag${answered ? " is-answered" : ""}">\u2753 Jautājums trenerim · ${answered ? "\u2714 atbildēts" : "gaida atbildi"}</div>`;
+  const tag = `<div class="question-tag${answered ? " is-answered" : ""}">${answered ? "\u2753 Jautājums trenerim · \u2714 atbildēts" : "\u2753 Gaida atbildi"}</div>`;
   if (answered || activeRole !== "coach") return tag;
   return `${tag}<div class="question-reply"><input class="question-reply-input" data-question-input="${log.id}" type="text" placeholder="Īsa atbilde..." maxlength="300" /><button class="secondary-action-sm" data-question-send="${log.id}" type="button">Atbildēt</button></div>`;
 }

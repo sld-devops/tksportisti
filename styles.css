@@ -7839,6 +7839,14 @@ input.needs-value {
   width: fit-content;
 }
 
+/* Still waiting: small text on a very light red, frame stays dark. */
+.question-tag:not(.is-answered) {
+  background: #fdeeee;
+  border-color: #4a5560;
+  font-size: 0.68rem;
+  padding: 2px 8px;
+}
+
 .question-tag.is-answered {
   background: var(--surface-alt);
   color: var(--muted);
