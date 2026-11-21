@@ -826,3 +826,7 @@ Also in this change: `.calendar-grid` has no `min-height` any more (it was 580px
 Records are NOT year-filtered any more (a personal record is the best ever, whatever year; owner 2026-11-18) and do not call `revealYearOf`. Tests, health journal, diary, lab and lactate tests are filtered by the sidebar year when drawn, so an entry dated 2025 saved while "2026" is selected vanished from the list - the owner read it as "it did not save" (and 2025 is not even a button: the years start at `YEAR_FIRST`). `revealYearOf(dateStr)` (`panels/year-filter.js`) is called by each panel right after it inserts: if the date's year differs from the selected one it sets the switch to "Visi", redraws (`applyYearFilter()`, not awaited) and says so in an alert. A new dated list panel needs the same call.
 
 In the month view's "Izpilde", the athlete's own record (a self-log) carries a 📝 (`.month-self-mark`) beside the type icon inside `.month-type-badge`; `.month-plan-self` reserves the extra room at the right.
+
+### "Neizpildīts treniņš" can always be unticked (2026-11-21)
+
+The tick box under a plan card used to render only while the plan had no execution (`!planLog`). An athlete who ticked it and then recorded an execution lost the box while the card stayed red and marked "!". It now also shows whenever the plan is `completed === false`, and saving a plan-linked execution sets `completed: true` again (`saveLogBtn`).

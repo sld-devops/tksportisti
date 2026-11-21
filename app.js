@@ -2780,7 +2780,7 @@ function renderPlanCard(plan) {
       ${notCompleted ? '<span class="not-completed-icon-abs">!</span>' : ""}
       ${hasPamatdala ? `<div class="task-card">${formatDetailsForCard(plan.details, "week").replace(/\n/g, "<br>")}${plan.coach_comment ? `<div class="log-notes">${escapeHtml(plan.coach_comment)}</div>` : ""}</div>` : plan.coach_comment ? `<div class="log-notes">${escapeHtml(plan.coach_comment)}</div>` : ""}
       ${logBlock}
-      ${!planLog ? `<label class="checkbox-row not-completed-row"><input type="checkbox" data-cb-plan="${plan.id}" ${notCompleted ? "checked" : ""} /> Neizpildīts treniņš</label>` : ""}
+      ${!planLog || notCompleted ? `<label class="checkbox-row not-completed-row"><input type="checkbox" data-cb-plan="${plan.id}" ${notCompleted ? "checked" : ""} /> Neizpildīts treniņš</label>` : ""}
       ${notCompleted ? `<div class="comment-label">Kas noticis?</div><textarea class="inline-comment not-completed-comment" data-comment-plan="${plan.id}" data-comment-type="athlete">${plan.athlete_comment || ""}</textarea>` : ""}
       ${planLog ? `<div class="card-actions">${logActions}</div>` : ""}
     </article>
@@ -5807,6 +5807,12 @@ saveLogBtn.addEventListener("click", async () => {
         distance_km: runningKm,
       });
       const p = plans.find(p => p.id === logDialogPlanId);
+      // Recording an execution means the training was done: take back an earlier
+      // "Neizpildīts treniņš" tick, or the card would stay marked as not done.
+      if (p && p.completed === false) {
+        await updatePlan(logDialogPlanId, { completed: true });
+        p.completed = true;
+      }
       if (p && logDialogDate !== p.date) {
         if (!p.original_date) {
           await updatePlan(logDialogPlanId, { original_date: p.date, date: logDialogDate });
