@@ -8299,3 +8299,12 @@ input.needs-value {
   overflow: hidden;
   resize: none;
 }
+
+/* Race calendar and statistics under the calendar days: inset so their left and right
+   edges line up with where the first and last day cards begin and end (a day column has
+   14px of padding, the last one a 2px border as well). */
+#monthView ~ #raceCalendarPanel,
+#monthView ~ #statsCollapsible {
+  margin-left: 14px;
+  margin-right: 16px;
+}
