@@ -8989,3 +8989,20 @@ input.needs-value {
 .switch-badge + .inline-comment {
   margin-top: 7px;
 }
+
+/* The clickable day-part badge on a coach's card: a little bigger and with a 1px
+   frame in its own tone, so it is noticed as something to press. */
+.tod-badge.tod-change {
+  border: 1px solid currentColor;
+  font-size: 0.8rem;
+  padding: 2px 8px;
+}
+.tod-badge.tod-change.tod-morning {
+  border-color: #d9bd4a;
+}
+.tod-badge.tod-change.tod-afternoon {
+  border-color: #5bb8ea;
+}
+.tod-badge.tod-change.tod-evening {
+  border-color: #ee7fb0;
+}
