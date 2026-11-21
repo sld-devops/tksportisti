@@ -8254,3 +8254,14 @@ input.needs-value {
 .race-trophy {
   margin-left: 3px;
 }
+
+/* "⇄ no 19.11" on a moved training: larger and in a warm amber so it is noticed. */
+.switch-badge {
+  background: #ffe9bf;
+  border: 1.5px solid #d9922a;
+  border-radius: 999px;
+  color: #6b3f00;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 2px 10px;
+}
