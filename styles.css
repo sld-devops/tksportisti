@@ -8308,3 +8308,13 @@ input.needs-value {
   margin-left: 14px;
   margin-right: 16px;
 }
+
+/* The weekly comment card is inset like the panels under the calendar, so its edges line
+   up with the first and last day cards (the wrap also holds the checkbox and the average
+   badge, which move with it). */
+@media (min-width: 721px) {
+  .week-comments-wrap {
+    margin-left: 14px;
+    margin-right: 16px;
+  }
+}
