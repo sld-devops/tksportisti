@@ -8635,3 +8635,14 @@ input.needs-value {
     width: auto;
   }
 }
+
+/* The three day-part buttons have the same corner, rim and shadow as
+   "Ieplānot brīvdienu" below them (only the tint differs). */
+.time-of-day-buttons .add-day-button[data-tod] {
+  border: 1px solid var(--rest-border);
+  border-radius: 999px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 -1px 1px rgba(110, 122, 138, 0.45) inset,
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
