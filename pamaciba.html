@@ -9,18 +9,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <style>
       :root {
-        --ink: #15171a;
+        --ink: #161b22;
+        --btn-ink: #24332f;
         --muted: #566073;
-        --line: #d9dee7;
-        --surface: #eef7d9;
-        --accent: #c91f2f;
-        --lime: #a3e635;
-        --page: #f6f8f1;
+        --line: #b4bcc7;
+        --btn-bg: linear-gradient(180deg, #ffffff 0%, #e4e8ee 46%, #c9d0da 50%, #e9edf2 100%);
       }
       * { box-sizing: border-box; }
       html { overflow-wrap: break-word; }
+      /* Tas pats sniega foto un stikla izskats, kas portālā. */
       body {
-        background: var(--page);
+        background: #2a3038 url("images/bg-snow.jpg") center / cover fixed no-repeat;
         color: var(--ink);
         font-family: "Inter", system-ui, sans-serif;
         font-size: 1.05rem;
@@ -29,35 +28,52 @@
         padding: 0 16px 48px;
       }
       main { margin: 0 auto; max-width: 720px; }
-      header { padding: 28px 0 8px; }
-      h1 { font-size: 1.9rem; line-height: 1.15; margin: 4px 0 8px; }
-      .lead { color: var(--muted); margin: 0 0 20px; }
-      nav.toc { background: var(--surface); border-radius: 12px; margin: 0 0 24px; padding: 14px 18px; }
+      header { background: rgba(22, 27, 34, 0.62); border-radius: 12px; margin: 20px 0 16px; padding: 14px 18px 6px; }
+      h1 { color: #f4f6f9; font-size: 1.9rem; line-height: 1.15; margin: 4px 0 8px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+      .lead { color: #e3e8ee; margin: 0 0 20px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+      nav.toc,
+      section {
+        background: linear-gradient(165deg, rgba(255, 255, 255, 0.94) 0%, rgba(228, 233, 239, 0.93) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        border-radius: 12px;
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 3px 10px rgba(0, 0, 0, 0.3);
+      }
+      nav.toc { margin: 0 0 24px; padding: 14px 18px; }
       nav.toc strong { display: block; margin-bottom: 4px; }
-      nav.toc a { color: var(--accent); display: block; padding: 3px 0; text-decoration: none; font-weight: 600; }
+      nav.toc a { color: var(--btn-ink); display: block; padding: 3px 0; text-decoration: none; font-weight: 600; }
       nav.toc a:hover, nav.toc a:focus-visible { text-decoration: underline; }
-      section { background: #fff; border: 1px solid var(--line); border-radius: 12px; margin: 0 0 16px; padding: 18px 18px 14px; }
+      section { margin: 0 0 16px; padding: 18px 18px 14px; }
       h2 { font-size: 1.25rem; margin: 0 0 10px; }
       h3 { font-size: 1.05rem; margin: 18px 0 6px; }
       ol, ul { margin: 8px 0 8px; padding-left: 1.3rem; }
       li { margin: 6px 0; }
+      /* Pogu nosaukumi tekstā izskatās kā īstās portāla pogas. */
       .btn {
-        background: var(--surface);
-        border: 1px solid #b9d27a;
-        border-radius: 6px;
-        font-weight: 700;
-        padding: 1px 7px;
+        background: var(--btn-bg);
+        border: 1px solid rgba(255, 255, 255, 0.95);
+        border-radius: 999px;
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.95) inset,
+          0 -1px 1px rgba(110, 122, 138, 0.45) inset,
+          0 1px 4px rgba(0, 0, 0, 0.3);
+        color: var(--btn-ink);
+        display: inline-block;
+        font-size: 0.92em;
+        font-weight: 800;
+        line-height: 1.35;
+        padding: 0 11px;
         white-space: nowrap;
       }
-      .tip { background: #fbf1d9; border-radius: 8px; margin: 12px 0 4px; padding: 10px 12px; }
-      .tip b { color: #7c5a08; }
-      footer { color: var(--muted); font-size: 0.9rem; margin-top: 24px; text-align: center; }
-      a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .tip { background: rgba(255, 255, 255, 0.7); border: 1px solid var(--line); border-radius: 8px; margin: 12px 0 4px; padding: 10px 12px; }
+      .tip b { color: var(--btn-ink); }
+      footer { color: #e3e8ee; font-size: 0.9rem; margin-top: 24px; text-align: center; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+      a { color: var(--btn-ink); }
+      a:focus-visible { outline: 2px solid var(--btn-ink); outline-offset: 2px; }
       /* Trenera sadaļas: redzamas tikai tad, ja instrukciju atver treneris (portāls pievieno ?trenerim=1). */
       .coach-only { display: none !important; }
       .is-coach .coach-only { display: block !important; }
       nav.toc .toc-group { color: var(--muted); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.03em; margin: 8px 0 2px; text-transform: uppercase; }
-      section.coach-only { border-color: #b9d27a; }
+      section.coach-only { border-color: var(--btn-ink); }
     </style>
     <script>
       try {

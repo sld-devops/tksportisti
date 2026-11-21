@@ -932,3 +932,7 @@ Week-card gaps were tightened by about 3px everywhere (card padding 9px, boxes 6
 The moved-plan badge ("⇄ no 19.11.") has the same 7px gap below it as the boxes in a week card (`.calendar-grid .switch-badge`, `.switch-badge + .inline-comment`; owner, 2026-11-21).
 
 The clickable day-part badge on a coach's card (`.tod-badge.tod-change`) is a little bigger (0.8rem) with a 1px frame in its own tone so it reads as pressable (owner, 2026-11-21); the athlete's plain badge is unchanged.
+
+### The manual (`pamaciba.html`) has the portal's look (2026-11-21)
+
+Same snow photo (`images/bg-snow.jpg`, fixed), a dark strip behind the title, glass cards (`nav.toc`, `section`), links in `--btn-ink` dark green-grey (not red), and `.btn` - the pill that names a button inside the text - is drawn like a real portal glass button. The page is standalone (its own `<style>`), so it does not pick up `styles.css`; a change to the portal's button look has to be copied into it by hand.
