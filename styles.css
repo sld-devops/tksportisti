@@ -8209,8 +8209,8 @@ input.needs-value {
 /* The framed main-part box on a plan card (e.g. "45min"): a slightly thicker outer line.
    Padding is one pixel smaller so the box keeps its size. */
 .plan-card-centered .task-card {
-  border-width: 2px;
-  padding: 7px;
+  border-width: 3px;
+  padding: 6px;
 }
 
 /* Coach card: the box keeps the full card width (it holds the comment box), and the
