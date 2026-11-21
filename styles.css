@@ -8273,7 +8273,6 @@ input.needs-value {
   border: 1px solid var(--line);
   border-radius: 8px;
   display: grid;
-  grid-template-rows: 1fr 1fr;
   overflow: hidden;
 }
 .ws-comments .ws-coach-parts textarea {
@@ -8281,14 +8280,21 @@ input.needs-value {
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  min-height: 72px;
-  resize: vertical;
+  min-height: 44px;
+  overflow: hidden;
+  resize: none;
 }
 .ws-comments .ws-coach-parts textarea + textarea {
   border-top: 1px solid #7b8591;
 }
 .ws-comments .ws-coach-parts textarea:disabled {
   background: var(--surface-alt);
+}
+.ws-comments > label {
+  align-content: start;
+}
+.ws-comments > label + label {
+  grid-template-rows: auto 1fr;
 }
 /* The athlete's single box stretches to the height of the coach's. */
 @media (min-width: 721px) {

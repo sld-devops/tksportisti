@@ -3279,8 +3279,8 @@ function renderWeekComments() {
       <label>
         <span class="ws-comment-head">Trenera komentārs par aizvadīto/gaidāmo nedēļu</span>
         <div class="ws-coach-parts">
-          <textarea id="wsCoachComment" rows="3" placeholder="Pirms nedēļas: ko vēlos sasniegt" ${coachOff}>${coachBefore}</textarea>
-          <textarea id="wsCoachCommentAfter" rows="3" placeholder="Pēc nedēļas: par paveikto" ${coachOff}>${coachAfter}</textarea>
+          <textarea id="wsCoachComment" rows="1" placeholder="Pirms nedēļas: ko vēlos sasniegt" ${coachOff}>${coachBefore}</textarea>
+          <textarea id="wsCoachCommentAfter" rows="1" placeholder="Pēc nedēļas: par paveikto" ${coachOff}>${coachAfter}</textarea>
         </div>
       </label>
       <label>
@@ -3290,6 +3290,13 @@ function renderWeekComments() {
       ${weekFeelingAverageBadgeHtml()}
     </div>
   `;
+
+  // The coach's two parts are as tall as their text needs.
+  box.querySelectorAll(".ws-coach-parts textarea").forEach((ta) => {
+    const fit = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
+    ta.addEventListener("input", fit);
+    fit();
+  });
 
   renderWeekReviewed();
 }
