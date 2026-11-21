@@ -8664,3 +8664,17 @@ input.needs-value {
     0 -1px 1px rgba(110, 122, 138, 0.45) inset,
     0 2px 6px rgba(0, 0, 0, 0.35);
 }
+
+/* Login: "Atcerēties šajā ierīcē" is a glass pill like the buttons. */
+.auth-card .checkbox-row {
+  background: var(--btn-bg);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 999px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 -1px 1px rgba(110, 122, 138, 0.45) inset,
+    0 2px 6px rgba(0, 0, 0, 0.35);
+  color: var(--btn-ink);
+  font-weight: 700;
+  padding: 5px 14px 5px 10px;
+}
