@@ -8218,6 +8218,8 @@ input.needs-value {
 .plan-card-centered.is-draggable .task-card {
   width: auto;
   box-sizing: border-box;
+}
+
 /* Past races (the "Aizvadītās sacensības" card in the week view and the race line in
    the month view): light bronze. Upcoming races keep their own colour. */
 :root {
