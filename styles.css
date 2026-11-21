@@ -8847,3 +8847,48 @@ input.needs-value {
 .session-card .inline-comment::placeholder {
   font-size: 0.68rem;
 }
+
+/* Week cards a little tighter (owner, 2026-11-21): every gap about 3px smaller,
+   to save height. Written last, same selectors as the rules it trims. */
+.calendar-grid .session-card {
+  margin-bottom: 9px;
+  padding: 9px;
+}
+.calendar-grid .session-card h3 {
+  margin-bottom: 5px;
+}
+.calendar-grid .tod-badge {
+  margin-bottom: 4px;
+}
+.plan-card-centered .task-card {
+  margin-bottom: 6px;
+  margin-top: 6px;
+  padding: 6px;
+}
+.plan-card-centered .log-inline,
+.session-card.log-card {
+  margin-top: 6px;
+}
+.plan-card-centered .log-inline {
+  padding: 6px;
+}
+.log-inline .log-notes,
+.self-log-card .log-notes {
+  margin-bottom: 7px;
+  margin-top: 7px;
+}
+.question-tag {
+  margin-top: 7px;
+}
+.question-tag + .inline-comment,
+.question-tag + .log-notes,
+.log-notes + .inline-comment {
+  margin-top: 7px;
+}
+.session-card.self-log-card .self-log-frame {
+  margin-top: 6px;
+  padding: 6px;
+}
+.card-actions {
+  margin-top: 6px;
+}
