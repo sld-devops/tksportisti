@@ -849,4 +849,4 @@ The "Aizvadītās sacensības" card in the week view (`.race-chip` without `.upc
 
 ### The coach's weekly comment is two boxes in one column (2026-11-21)
 
-"Trenera komentārs PIRMS nedēļas" (`#wsCoachComment`) and "...PĒC nedēļas" (`#wsCoachCommentAfter`) are stored together in `weekly_summaries.coach_comment`, split by the marker line `=== PĒC ===` (`splitCoachWeekComment()` / `joinCoachWeekComment()` in `app.js`); the owner cannot add a column. An old single comment reads as "pirms". Nothing else reads that column. If the "pēc" box is empty no marker is stored.
+One bordered box "Trenera komentārs par aizvadīto/gaidāmo nedēļu" with two textareas split by a thin dark-silver line (placeholders say before / after; `#wsCoachComment` and `#wsCoachCommentAfter`), stored together in `weekly_summaries.coach_comment`, split by the marker line `=== PĒC ===` (`splitCoachWeekComment()` / `joinCoachWeekComment()` in `app.js`); the owner cannot add a column. An old single comment reads as "pirms". Nothing else reads that column. If the "pēc" box is empty no marker is stored.

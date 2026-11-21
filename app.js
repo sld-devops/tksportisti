@@ -3276,16 +3276,13 @@ function renderWeekComments() {
 
   box.innerHTML = `
     <div class="ws-comments">
-      <div class="ws-coach-parts">
-        <label>
-          <span class="ws-comment-head">Trenera komentārs PIRMS nedēļas: ko vēlos sasniegt</span>
-          <textarea id="wsCoachComment" rows="3" ${coachOff}>${coachBefore}</textarea>
-        </label>
-        <label>
-          <span class="ws-comment-head">Trenera komentārs PĒC nedēļas: par paveikto</span>
-          <textarea id="wsCoachCommentAfter" rows="3" ${coachOff}>${coachAfter}</textarea>
-        </label>
-      </div>
+      <label>
+        <span class="ws-comment-head">Trenera komentārs par aizvadīto/gaidāmo nedēļu</span>
+        <div class="ws-coach-parts">
+          <textarea id="wsCoachComment" rows="3" placeholder="Pirms nedēļas: ko vēlos sasniegt" ${coachOff}>${coachBefore}</textarea>
+          <textarea id="wsCoachCommentAfter" rows="3" placeholder="Pēc nedēļas: par paveikto" ${coachOff}>${coachAfter}</textarea>
+        </div>
+      </label>
       <label>
         <span class="ws-comment-head">Sportista komentārs par aizvadīto/gaidāmo nedēļu</span>
         <textarea id="wsAthleteComment" rows="3" ${isAthleteView ? "" : "disabled"}>${athleteComment}</textarea>

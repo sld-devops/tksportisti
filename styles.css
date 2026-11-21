@@ -8266,17 +8266,33 @@ input.needs-value {
   padding: 2px 10px;
 }
 
-/* The coach's weekly comment is two boxes stacked: before the week / after it. */
+/* The coach's weekly comment looks like one box with two parts (before / after the
+   week) split by a thin dark-silver line. */
 .ws-coach-parts {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   display: grid;
-  gap: 10px;
+  grid-template-rows: 1fr 1fr;
+  overflow: hidden;
 }
-.ws-coach-parts textarea {
-  min-height: 64px;
+.ws-comments .ws-coach-parts textarea {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  min-height: 72px;
+  resize: vertical;
 }
-/* The athlete's single box stretches to the height of the two stacked ones. */
+.ws-comments .ws-coach-parts textarea + textarea {
+  border-top: 1px solid #7b8591;
+}
+.ws-comments .ws-coach-parts textarea:disabled {
+  background: var(--surface-alt);
+}
+/* The athlete's single box stretches to the height of the coach's. */
 @media (min-width: 721px) {
-  .ws-comments > label textarea {
+  .ws-comments > label:last-of-type textarea {
     height: 100%;
     min-height: 150px;
   }
