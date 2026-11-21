@@ -5106,7 +5106,7 @@ const pendingPlanDigests = new Map();
 function digestEntry(athleteId) {
   let entry = pendingPlanDigests.get(athleteId);
   if (!entry) {
-    entry = { lines: new Map(), moves: new Map(), timer: null };
+    entry = { lines: new Map(), dates: new Map(), moves: new Map(), timer: null };
     pendingPlanDigests.set(athleteId, entry);
   }
   return entry;
@@ -5123,29 +5123,51 @@ function touchPlanDigest(athleteId) {
   }
   entry.timer = setTimeout(() => {
     pendingPlanDigests.delete(athleteId);
-    sendNotificationEmail(buildPlanDigestPayload(athleteId, entry));
+    buildPlanDigestPayloads(athleteId, entry).forEach((pl) => sendNotificationEmail(pl));
   }, PLAN_DIGEST_QUIET_MS);
 }
 
-function buildPlanDigestPayload(athleteId, entry) {
-  const weeks = [...entry.lines.entries()].filter(([k]) => k.startsWith("week:")).map(([, t]) => t);
-  const other = [...entry.lines.entries()].filter(([k]) => !k.startsWith("week:")).map(([, t]) => t);
-  entry.moves.forEach((m) => other.push(`Diena pārcelta: ${m.title}, ${formatDateLV(m.from)} → ${formatDateLV(m.to)}`));
-  const subject = weeks.length
-    ? `Nedēļas plāns gatavs (${weeks.join(", ")})`
-    : "Treniņu plāns atjaunināts";
-  const body = [
-    weeks.length ? `Treneris ir pabeidzis Tavu treniņu plānu nedēļai: ${weeks.join(", ")}` : "Treneris atjaunināja Tavu treniņu plānu.",
-    other.length ? "\nIzmaiņas:\n" + other.map((t) => `- ${t}`).join("\n") : "",
-    `\nAtver lietotni: ${NOTIFY_APP_URL}`,
-  ].join("\n");
-  return { target: "athlete", athleteId, subject, message: body };
+// "Nedēļas plāns gatavs" and "plāns atjaunināts" are two separate emails. The first
+// only says the week is ready (no list: the plan was just made, nothing in it has
+// "changed"), once per week. The second lists real changes. A change to a day that
+// falls in a week announced as ready in the same batch is part of building that
+// week, so it is left out. Returns a list of 0-2 payloads.
+function buildPlanDigestPayloads(athleteId, entry) {
+  const weekLines = [...entry.lines.entries()].filter(([k]) => k.startsWith("week:"));
+  const weeks = weekLines.map(([, t]) => t);
+  const readyMondays = new Set(weekLines.map(([k]) => k.split("|")[1]));
+  const inReadyWeek = (d) => !!d && readyMondays.has(formatDateISO(getMonday(new Date(d + "T00:00:00"))));
+  const other = [...entry.lines.entries()]
+    .filter(([k]) => !k.startsWith("week:") && !inReadyWeek(entry.dates?.get(k)))
+    .map(([, t]) => t);
+  entry.moves.forEach((m) => {
+    if (inReadyWeek(m.to)) return;
+    other.push(`Diena pārcelta: ${m.title}, ${formatDateLV(m.from)} → ${formatDateLV(m.to)}`);
+  });
+  const payloads = [];
+  if (weeks.length) {
+    payloads.push({
+      target: "athlete", athleteId,
+      subject: `Nedēļas plāns gatavs (${weeks.join(", ")})`,
+      message: `Treneris ir pabeidzis Tavu treniņu plānu nedēļai: ${weeks.join(", ")}\n\nAtver lietotni: ${NOTIFY_APP_URL}`,
+    });
+  }
+  if (other.length) {
+    payloads.push({
+      target: "athlete", athleteId,
+      subject: "Treniņu plāns atjaunināts",
+      message: `Treneris atjaunināja Tavu treniņu plānu.\n\nIzmaiņas:\n${other.map((t) => `- ${t}`).join("\n")}\n\nAtver lietotni: ${NOTIFY_APP_URL}`,
+    });
+  }
+  return payloads;
 }
 
 // A single training edited ("Rediģēt treniņu").
 function queuePlanEditNotification(planId, athleteId, title, dateStr) {
   if (!athleteId) return;
-  digestEntry(athleteId).lines.set(`plan:${planId}:edit`, `Mainīts uzdevums: ${title} (${formatDateLV(dateStr)})`);
+  const e = digestEntry(athleteId);
+  e.lines.set(`plan:${planId}:edit`, `Mainīts uzdevums: ${title} (${formatDateLV(dateStr)})`);
+  e.dates.set(`plan:${planId}:edit`, dateStr);
   touchPlanDigest(athleteId);
 }
 
@@ -5167,6 +5189,7 @@ function queuePlanDeleteNotification(planId, athleteId, title, dateStr) {
   entry.lines.delete(`plan:${planId}:edit`);
   entry.moves.delete(planId);
   entry.lines.set(`plan:${planId}:delete`, `Dzēsts: ${title} (${formatDateLV(dateStr)})`);
+  entry.dates.set(`plan:${planId}:delete`, dateStr);
   touchPlanDigest(athleteId);
 }
 
@@ -5190,7 +5213,7 @@ function cancelWeekReadyNotification(athleteId, weekKey) {
 function flushPlanDigestsOnLeave() {
   pendingPlanDigests.forEach((entry, athleteId) => {
     clearTimeout(entry.timer);
-    sendNotificationEmailOnLeave(buildPlanDigestPayload(athleteId, entry));
+    buildPlanDigestPayloads(athleteId, entry).forEach((pl) => sendNotificationEmailOnLeave(pl));
   });
   pendingPlanDigests.clear();
 }

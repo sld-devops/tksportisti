@@ -842,3 +842,7 @@ The year switch did nothing visible for the sidebar lists (owner: switching to 2
 ### Past races are light bronze (2026-11-21)
 
 The "Aizvadītās sacensības" card in the week view (`.race-chip` without `.upcoming`) and the race line in the month view (`.month-race-past`, set in `renderMonthViewInline()` for anything but an upcoming race without a result) use `--bronze-bg` / `--bronze-bg-2` / `--bronze-border` / `--bronze-inner` (end of `styles.css`). Upcoming races keep their own colours.
+
+### "Nedēļas plāns gatavs" and "Treniņu plāns atjaunināts" are two e-mails (2026-11-21)
+
+`buildPlanDigestPayloads()` (`app.js`) turns one athlete's waiting digest into up to two e-mails. "Nedēļas plāns gatavs (23.11.–29.11.)" has no change list (a freshly made plan has no changes) and goes once per week - `notifiedFullWeeks` keeps the week after it is sent, so it never repeats (a week only becomes eligible again if it stopped being full while the mail was still waiting). Real edits/moves/deletes go in a separate "Treniņu plāns atjaunināts" with the days; a change to a day inside a week announced as ready in the same batch is dropped (`entry.dates` remembers each line's date), since it belongs to building that week.
