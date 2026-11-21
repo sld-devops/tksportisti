@@ -8255,12 +8255,12 @@ input.needs-value {
   margin-left: 3px;
 }
 
-/* "⇄ no 19.11" on a moved training: larger and in a warm amber so it is noticed. */
+/* "⇄ no 19.11" on a moved training: larger, dark grey with white text so it is noticed. */
 .switch-badge {
-  background: #ffe9bf;
-  border: 1.5px solid #d9922a;
+  background: #3a424d;
+  border: 1.5px solid #3a424d;
   border-radius: 999px;
-  color: #6b3f00;
+  color: #fff;
   font-size: 0.82rem;
   font-weight: 700;
   padding: 2px 10px;
