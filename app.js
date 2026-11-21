@@ -3488,8 +3488,8 @@ function renderMonthViewInline() {
           const lines = (selfData.text || "").split("\n").filter((t) => t.trim());
           const selfTitleHtml = `<strong>${escapeHtml(displayTitle(selfData.title || ""))}</strong>`;
           return `
-        <div class="month-plan month-log">
-          <span class="month-type-badge">${selfData.icon || badgeForTitle(selfData.title)}</span>
+        <div class="month-plan month-log month-plan-self">
+          <span class="month-type-badge"><span class="month-self-mark" title="Sportista ieraksts">📝</span> ${selfData.icon || badgeForTitle(selfData.title)}</span>
           <div class="month-plan-summary">
             ${selfTitleHtml}
             <span>${lines.length ? escapeHtml(lines[0]) : "—"}</span>

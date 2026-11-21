@@ -8195,3 +8195,13 @@ input.needs-value {
     0 -1px 1px rgba(110, 122, 138, 0.35) inset,
     0 3px 8px rgba(21, 23, 26, 0.28);
 }
+
+/* The athlete's own record in the month view's "Izpilde": a 📝 beside the type icon.
+   Two icons need more room at the right than the single one the card reserves. */
+.month-plan-self {
+  padding-right: 46px;
+}
+
+.month-self-mark {
+  margin-right: 1px;
+}
