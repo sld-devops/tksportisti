@@ -8837,3 +8837,13 @@ input.needs-value {
 .self-log-text-view > div:not(.self-log-badge):not(.feeling-badge):not([class]) {
   font-size: 0.88rem;
 }
+
+/* Coach comment boxes on a week card start as ONE row and grow with the text
+   (growCommentBox); the placeholder is small, so it fits a narrow day column on one line. */
+.session-card .inline-comment {
+  min-height: 0;
+  padding: 5px 8px;
+}
+.session-card .inline-comment::placeholder {
+  font-size: 0.68rem;
+}

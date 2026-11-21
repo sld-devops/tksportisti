@@ -912,3 +912,7 @@ The athlete's own record keeps everything - the written lines, the note, the que
 On the athlete's own record the title is centred and the written lines are 0.88rem, the same as a planned execution's lines (owner, 2026-11-21).
 
 The thin silver line under the three day-part buttons is now **always** there (above the rest-day button and above a training card), no longer only when the rest-day button follows (owner, 2026-11-21).
+
+### The coach has his own comment box on an execution (2026-11-21)
+
+Under the athlete's execution (and the question box) of a planned training the coach always has a one-line "Trenera komentārs..." box (`.exec-coach-comment`, `execCoachNoteHtml()`); the athlete sees the text as a plain note. It is stored **in the execution's own row**: `log_data` gets a `{ section: "_coach", text }` entry (`loggedCoachNote()`), saved through `updateLogEntry()` from `saveCommentTextarea` (`data-exec-comment`, same autosave as the other comment boxes). **This needs the coach to be allowed to UPDATE `log_entries`: run `supabase/log_entries_coach_update.sql` once** - until then the save shows an alert saying rights are missing. `saveLogBtn` (the athlete re-saving an execution) deletes the old row and inserts a new one, so it **carries the `_coach` entry over** (`keptCoachNote`); a self-log (`panels/self-log.js`) is rebuilt without it, and its coach box still belongs to the day, as before. Every coach comment box on a week card starts as one row (`rows="1"`) and grows with its text (`growCommentBox`), with a small placeholder.
