@@ -2304,7 +2304,7 @@ function questionBlockHtml(log) {
       : answers.map((t) => `<div class="question-answer-text">${escapeHtml(t)}</div>`).join("")}</div>`
     : `<div class="question-tag">\u2753 Gaida atbildi</div>`;
   if (answered || activeRole !== "coach") return tag;
-  return `${tag}<div class="question-reply"><input class="question-reply-input" data-question-input="${log.id}" type="text" placeholder="Īsa atbilde..." maxlength="300" /><button class="secondary-action-sm" data-question-send="${log.id}" type="button">Atbildēt</button></div>`;
+  return `${tag}<div class="question-reply"><input class="question-reply-input" data-question-input="${log.id}" type="text" placeholder="Īsa atbilde..." maxlength="300" /></div>`;
 }
 
 const LOG_TOD_OPTIONS = [
@@ -4958,11 +4958,15 @@ async function sendQuestionAnswer(logId, editedText) {
   }
 }
 
-calendarGrid.addEventListener("click", (event) => {
-  const btn = event.target.closest("[data-question-send]");
-  if (btn) sendQuestionAnswer(btn.dataset.questionSend);
-});
+// A new answer is saved by Enter or by clicking out of the box (no button).
+function sendNewQuestionAnswer(inp) {
+  if (!inp || inp.dataset.sending || !inp.value.trim()) return;
+  inp.dataset.sending = "1";
+  sendQuestionAnswer(inp.dataset.questionInput).finally(() => { delete inp.dataset.sending; });
+}
 calendarGrid.addEventListener("change", (event) => {
+  const newInp = event.target.closest?.("[data-question-input]");
+  if (newInp) { sendNewQuestionAnswer(newInp); return; }
   const inp = event.target.closest?.("[data-question-edit]");
   if (inp && inp.value !== inp.dataset.original) sendQuestionAnswer(inp.dataset.questionEdit, inp.value);
 });
@@ -4970,7 +4974,7 @@ calendarGrid.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && event.target.closest?.("[data-question-edit]")) { event.preventDefault(); event.target.blur(); return; }
   if (event.key !== "Enter") return;
   const inp = event.target.closest?.("[data-question-input]");
-  if (inp) { event.preventDefault(); sendQuestionAnswer(inp.dataset.questionInput); }
+  if (inp) { event.preventDefault(); sendNewQuestionAnswer(inp); }
 });
 
 calendarGrid.addEventListener("click", async (event) => {

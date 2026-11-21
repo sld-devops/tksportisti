@@ -898,3 +898,5 @@ The written lines of an athlete's own record (`.self-log-text-view`) are bold, c
 **The coach can change an answer** (2026-11-21): on an answered question the answer is a one-line text box (`.question-answer-input`, `data-question-edit`); a `change` (Enter or leaving the box) runs `sendQuestionAnswer(logId, newText)`, which replaces the old answer lines (an empty text removes the answer, so the question is pending again, nothing e-mailed) and e-mails the new answer to the athlete again. The athlete still sees plain text. Several answers sharing one day are shown joined with " / " and saved back as one.
 
 On the athlete's own record the coach comment box has **no caption above it**; its placeholder reads "Trenera komentārs..." like the planned training's box (owner, 2026-11-21 - a small caption on both was tried and dropped the same day). The athlete's read-only version of that comment is plain text with no caption either.
+
+There is **no "Atbildēt" button** any more (owner, 2026-11-21): the coach's reply box saves on Enter or when it loses focus (`sendNewQuestionAnswer()`, `data-sending` stops a double send while the first is in flight).
