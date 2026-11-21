@@ -8402,10 +8402,9 @@ input.needs-value {
 .tod-menu .tod-menu-item:disabled { cursor: default; opacity: 0.45; }
 .tod-menu .tod-menu-item:not(:disabled):hover { filter: brightness(0.93); }
 
-/* A thin silver line between the three day-part buttons and the rest-day
-   button below them (only when the rest-day button is what follows). */
-.time-of-day-buttons:has(+ .rest-day-toggle-btn),
-.time-of-day-buttons:has(+ .paste-row .rest-day-toggle-btn) {
+/* A thin silver line under the three day-part buttons, always - above the
+   rest-day button and above a training card alike. */
+.time-of-day-buttons {
   border-bottom: 1px solid #b4bcc7;
   padding-bottom: 6px;
 }

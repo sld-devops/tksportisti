@@ -910,3 +910,5 @@ The question box heading and the athlete's note text are centred the same way on
 The athlete's own record keeps everything - the written lines, the note, the question box and the coach's comment box - in **one 2px frame** (`.self-log-frame` in `renderSelfLogCard`), light green like a planned training's execution box; only the title, day part and the ✏️ / ✕ icons stay outside (owner, 2026-11-21). On a *planned* training the coach's comment box lives in the plan box above; there is no coach box in the execution box, because a coach reply there would need a column on `log_entries` (see the answer notes above).
 
 On the athlete's own record the title is centred and the written lines are 0.88rem, the same as a planned execution's lines (owner, 2026-11-21).
+
+The thin silver line under the three day-part buttons is now **always** there (above the rest-day button and above a training card), no longer only when the rest-day button follows (owner, 2026-11-21).
