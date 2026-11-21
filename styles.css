@@ -8265,3 +8265,19 @@ input.needs-value {
   font-weight: 700;
   padding: 2px 10px;
 }
+
+/* The coach's weekly comment is two boxes stacked: before the week / after it. */
+.ws-coach-parts {
+  display: grid;
+  gap: 10px;
+}
+.ws-coach-parts textarea {
+  min-height: 64px;
+}
+/* The athlete's single box stretches to the height of the two stacked ones. */
+@media (min-width: 721px) {
+  .ws-comments > label textarea {
+    height: 100%;
+    min-height: 150px;
+  }
+}

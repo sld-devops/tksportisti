@@ -3248,6 +3248,21 @@ function renderWeekNumbers() {
   renderWeekEntryBadge();
 }
 
+// The coach's weekly comment is one column (the owner cannot add columns) holding
+// two texts: what the coach wants from the week ("pirms") and a word about the week
+// done ("pēc"), joined by a marker line. An old single comment is all "pirms".
+const COACH_WEEK_SPLIT = "\n=== PĒC ===\n";
+function splitCoachWeekComment(raw) {
+  const text = raw || "";
+  const i = text.indexOf(COACH_WEEK_SPLIT);
+  if (i < 0) return { before: text, after: "" };
+  return { before: text.slice(0, i), after: text.slice(i + COACH_WEEK_SPLIT.length) };
+}
+function joinCoachWeekComment(before, after) {
+  const b = before.trim(), a = after.trim();
+  return a ? b + COACH_WEEK_SPLIT + a : b;
+}
+
 function renderWeekComments() {
   const box = document.getElementById("weekComments");
   if (!box) return;
@@ -3255,15 +3270,22 @@ function renderWeekComments() {
   const isAthleteView = (activeRole === "athlete") && currentUser.id === athleteId;
 
   const s = weeklySummary || {};
-  const coachComment = s.coach_comment ?? "";
+  const { before: coachBefore, after: coachAfter } = splitCoachWeekComment(s.coach_comment);
   const athleteComment = s.athlete_comment ?? "";
+  const coachOff = activeRole === "coach" ? "" : "disabled";
 
   box.innerHTML = `
     <div class="ws-comments">
-      <label>
-        <span class="ws-comment-head">Trenera komentārs par aizvadīto/gaidāmo nedēļu</span>
-        <textarea id="wsCoachComment" rows="3" ${activeRole === "coach" ? "" : "disabled"}>${coachComment}</textarea>
-      </label>
+      <div class="ws-coach-parts">
+        <label>
+          <span class="ws-comment-head">Trenera komentārs PIRMS nedēļas: ko vēlos sasniegt</span>
+          <textarea id="wsCoachComment" rows="3" ${coachOff}>${coachBefore}</textarea>
+        </label>
+        <label>
+          <span class="ws-comment-head">Trenera komentārs PĒC nedēļas: par paveikto</span>
+          <textarea id="wsCoachCommentAfter" rows="3" ${coachOff}>${coachAfter}</textarea>
+        </label>
+      </div>
       <label>
         <span class="ws-comment-head">Sportista komentārs par aizvadīto/gaidāmo nedēļu</span>
         <textarea id="wsAthleteComment" rows="3" ${isAthleteView ? "" : "disabled"}>${athleteComment}</textarea>
@@ -3345,7 +3367,7 @@ function wireWeeklySummarySave() {
       const weekStart = formatDateISO(currentWeekStart);
       const updates = { athlete_id: athleteId, week_start: weekStart };
       if (activeRole === "coach") {
-        updates.coach_comment = document.getElementById("wsCoachComment").value.trim();
+        updates.coach_comment = joinCoachWeekComment(document.getElementById("wsCoachComment").value, document.getElementById("wsCoachCommentAfter").value);
       }
       if (isAthleteView) {
         updates.run_km = parseFloat(document.getElementById("wsRunKm").value) || 0;

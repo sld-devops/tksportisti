@@ -846,3 +846,7 @@ The "Aizvadītās sacensības" card in the week view (`.race-chip` without `.upc
 ### "Nedēļas plāns gatavs" and "Treniņu plāns atjaunināts" are two e-mails (2026-11-21)
 
 `buildPlanDigestPayloads()` (`app.js`) turns one athlete's waiting digest into up to two e-mails. "Nedēļas plāns gatavs (23.11.–29.11.)" has no change list (a freshly made plan has no changes) and goes once per week - `notifiedFullWeeks` keeps the week after it is sent, so it never repeats (a week only becomes eligible again if it stopped being full while the mail was still waiting). Real edits/moves/deletes go in a separate "Treniņu plāns atjaunināts" with the days; a change to a day inside a week announced as ready in the same batch is dropped (`entry.dates` remembers each line's date), since it belongs to building that week.
+
+### The coach's weekly comment is two boxes in one column (2026-11-21)
+
+"Trenera komentārs PIRMS nedēļas" (`#wsCoachComment`) and "...PĒC nedēļas" (`#wsCoachCommentAfter`) are stored together in `weekly_summaries.coach_comment`, split by the marker line `=== PĒC ===` (`splitCoachWeekComment()` / `joinCoachWeekComment()` in `app.js`); the owner cannot add a column. An old single comment reads as "pirms". Nothing else reads that column. If the "pēc" box is empty no marker is stored.
