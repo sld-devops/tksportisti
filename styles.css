@@ -8212,3 +8212,10 @@ input.needs-value {
   border-width: 2px;
   padding: 7px;
 }
+
+/* Coach card: the box keeps the full card width (it holds the comment box), and the
+   border is the same thickness as the athlete's. */
+.plan-card-centered.is-draggable .task-card {
+  width: auto;
+  box-sizing: border-box;
+}

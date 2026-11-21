@@ -2751,7 +2751,7 @@ function renderPlanCard(plan) {
       : "";
 
     return `
-      <article class="session-card is-draggable${notCompleted ? " not-completed" : ""}${newPlanClass(plan.id)}${isCopied ? " is-copied" : ""}" data-plan-id="${plan.id}">
+      <article class="session-card plan-card-centered is-draggable${notCompleted ? " not-completed" : ""}${newPlanClass(plan.id)}${isCopied ? " is-copied" : ""}" data-plan-id="${plan.id}">
         ${todBadge}
         <h3>${displayTitle(plan.title)}</h3>
         ${movedBadge}
