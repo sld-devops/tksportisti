@@ -11,6 +11,7 @@ SPORTISTIEM
 * Mēneša skatā tavs paša ieraksts (bez plāna) ir atzīmēts ar 📝.
 * Nedēļas komentārā trenera teksts ir sadalīts divās daļās: "Pirms nedēļas" (ko vēlas sasniegt) un "Pēc nedēļas" (par paveikto).
 * E-pasti par treniņu plānu: "Nedēļas plāns gatavs" atnāk tikai vienu reizi par nedēļu un bez izmaiņu saraksta. Ja treneris vēlāk kaut ko maina, tas atnāk atsevišķā e-pastā "Treniņu plāns atjaunināts" ar konkrētajām dienām.
+* Sānu panelī "Ierobežojumi" ieraksts paliek redzams vēl 4 nedēļas pēc tam, kad tas beidzies, un to var labot vai dzēst. Vecāki ieraksti sarakstā vairs nerādās, bet kalendārā paliek.
 
 TRENERIM
 
@@ -23,5 +24,7 @@ TRENERIM
 * Trenera komentāru lauki kartītēs sākas ar vienu rindu un paši paplašinās līdz teksta garumam.
 * Treniņa rediģēšanas logs ir sakārtots pa kartēm, un "Sacensību uzturs" ir zem "Naglenēm" un "Sacensību apaviem" gan tajā, gan treniņa veidotājā.
 * Visiem logiem ir vienots izskats, un visas pogas Dzēst / Labot / Atcelt ir vienāda izmēra. Dzēšanas pogām ir sarkans rāmis.
+* Sānu panelī "Ierobežojumi" ieraksts paliek redzams vēl 4 nedēļas pēc tam, kad tas beidzies. Dienai, kurā sportists nevar trenēties visu dienu, vairs nav trenera komentāra lodziņa.
+* Treniņa nosaukums tagad ir treniņa rāmī, tāpēc arī treniņi bez uzdevuma (piemēram, VFS Koptreniņš) izskatās vienādi ar pārējiem.
 
 Ja kaut kas nestrādā vai nav skaidrs, pajautā WhatsApp grupā "Toma sportisti".

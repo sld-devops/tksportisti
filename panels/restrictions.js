@@ -280,6 +280,9 @@ async function saveRestrictionForm() {
   }
 }
 
+// How long an ended restriction stays in the sidebar list (4 weeks).
+const RESTRICTION_LIST_KEEP_DAYS = 28;
+
 function renderRestrictionCards() {
   const body = document.getElementById("restrictionsBody");
   if (!body) return;
@@ -306,7 +309,14 @@ function renderRestrictionCards() {
   // the week/month calendar so it can still be looked back at, but it is not
   // left cluttering this panel. `restrictions` itself is untouched, so the
   // calendar renderers keep seeing every row.
-  const pastCount = restrictions.length - activeRestrictions.length;
+  // ...but one that ended less than 4 weeks ago is still listed (and editable),
+  // so a recent mistake or change can be corrected. The badge above counts only
+  // current and upcoming ones.
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - RESTRICTION_LIST_KEEP_DAYS);
+  const cutoffStr = formatDateISO(cutoff);
+  const listedRestrictions = restrictions.filter(r => (r.end_date || r.start_date) >= cutoffStr);
+  const pastCount = restrictions.length - listedRestrictions.length;
 
   // A single form save can produce several rows sharing the same date(s) and
   // reason - one per selected day-part (see saveRestrictionForm). There is no
@@ -316,7 +326,7 @@ function renderRestrictionCards() {
   const TOD_ORDER = ["", "morning", "afternoon", "evening"];
   const groups = new Map();
   // Year filter applies to the list only; the badge and the past-count above use every row.
-  filterByYearRange(activeRestrictions).forEach(r => {
+  filterByYearRange(listedRestrictions).forEach(r => {
     const key = `${r.start_date}|${r.end_date || ""}|${r.reason}`;
     if (!groups.has(key)) groups.set(key, { start_date: r.start_date, end_date: r.end_date, reason: r.reason, rows: [] });
     groups.get(key).rows.push(r);
@@ -347,10 +357,10 @@ function renderRestrictionCards() {
           </div>
         `;
       }).join("")
-    : `<p class="panel-empty">${pastCount ? "Nav spēkā esošu ierakstu" : "Nav veiktu ierakstu"}</p>`;
+    : `<p class="panel-empty">${pastCount ? "Nav jaunu ierakstu" : "Nav veiktu ierakstu"}</p>`;
 
   const pastNote = pastCount
-    ? `<div class="restriction-past-note">Pagājušie ierobežojumi (${pastCount}) šeit vairs netiek rādīti — tie paliek redzami nedēļas un mēneša skatā.</div>`
+    ? `<div class="restriction-past-note">Ierobežojumi, kas beigušies pirms vairāk nekā 4 nedēļām (${pastCount}), šeit vairs netiek rādīti — tie paliek redzami nedēļas un mēneša skatā.</div>`
     : "";
 
   const editingRows = restrictionEditingIds.length ? restrictions.filter(x => restrictionEditingIds.includes(x.id)) : [];

@@ -177,12 +177,11 @@ function renderSelfLogCard(log, dayCommentTaken) {
 
   return `
     <article class="session-card self-log-card">
-      ${todBadge}
-      <h3>${escapeHtml(displayTitle(title))}</h3>
+      <div class="self-log-head">${todBadge}<span class="self-log-badge">📝 Sportista ieraksts</span></div>
       <span class="plan-type-badge">${icon}</span>
       <div class="self-log-frame">
+        <h3>${escapeHtml(displayTitle(title))}</h3>
         <div class="self-log-text-view">
-          <div class="self-log-badge">📝 Sportista ieraksts</div>
           ${textHtml}
           ${feelingBadge}
         </div>

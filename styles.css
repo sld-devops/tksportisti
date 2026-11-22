@@ -9006,3 +9006,136 @@ input.needs-value {
 .tod-badge.tod-change.tod-evening {
   border-color: #ee7fb0;
 }
+
+/* Touch screens (phone): the pencil, cross and copy icons are square like on a
+   desktop, not stretched tall and narrow; "Neizpildīts treniņš" is centred (a
+   block-level flex row ignores margin:auto, so it needs fit-content); and
+   "Pierakstīt izpildīto" stays on one line in every day. */
+@media (pointer: coarse) {
+  .card-actions,
+  .log-actions,
+  .race-actions {
+    justify-content: center;
+  }
+  .card-actions .icon-action-btn,
+  .log-actions .icon-action-btn,
+  .race-actions .icon-action-btn {
+    flex: 0 0 auto;
+    height: 32px;
+    min-height: 0;
+    min-width: 0;
+    padding: 0;
+    width: 32px;
+  }
+  .not-completed-row {
+    width: fit-content;
+  }
+  .self-log-add-btn {
+    font-size: 0.74rem;
+    padding: 7px 4px;
+    white-space: nowrap;
+  }
+}
+
+/* Each restriction / shift note in a day is its own box with a red frame, with a
+   gap between them (they used to be one pink block, lines stuck together). */
+.day-restriction-text:has(> .restriction-note-line) {
+  background: none;
+  display: grid;
+  gap: 8px;
+  padding: 0;
+}
+/* A fully restricted day shows one bare line: the same framed box. */
+.day-restriction-text:not(:has(> .restriction-note-line)) {
+  border: 1.5px solid var(--accent);
+  border-radius: 6px;
+  padding: 4px 7px;
+}
+.day-health-text {
+  border: 1.5px solid var(--info);
+  border-radius: 6px;
+  margin-top: 8px;
+  padding: 4px 7px;
+}
+.day-restriction-text > .restriction-note-line {
+  background: var(--danger-bg);
+  border: 1.5px solid var(--accent);
+  border-radius: 6px;
+  padding: 4px 7px;
+}
+.day-restriction-text > .restriction-note-line + .restriction-note-line {
+  margin-top: 0;
+}
+
+/* A little room under the "Brīvdiena" block before the record / card below it. */
+.day-rest-text {
+  margin-bottom: 10px;
+}
+
+/* The training's title now sits INSIDE the gradient frame (plan box and the
+   athlete's own record), so a training with no details is framed too and every
+   card looks the same. Outside the frame only the day-part badge and the type
+   icon remain. The frame is full card width for both roles. */
+.plan-card-centered .task-card {
+  box-sizing: border-box;
+  width: auto;
+}
+.task-card > h3,
+.self-log-frame > h3 {
+  margin: 0 0 5px;
+  padding: 0;
+  text-align: center;
+}
+.task-card > .switch-badge {
+  display: block;
+  margin: 0 auto 7px;
+  width: fit-content;
+}
+
+/* Record rows in the sidebar: a more visible frame (owner, 2026-11-22). */
+.profile-record-row {
+  border: 1.5px solid #8b96a5;
+}
+
+/* The same more visible frame on every sidebar list row (records above, plus
+   restrictions, health journal, diary, the test panels and lab tests). */
+.restriction-card,
+.health-entry,
+.diary-entry,
+.labtest-row,
+.selftest-row {
+  border: 1.5px solid #8b96a5;
+}
+
+/* "Sportista ieraksts" sits above the frame, between the day-part badge (left)
+   and the type icon (right, absolute), centred in the space left over. */
+.self-log-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-right: 26px;
+}
+.self-log-head .tod-badge {
+  margin: 0;
+}
+.self-log-head .self-log-badge {
+  margin: 0 auto;
+}
+.self-log-head .self-log-badge {
+  white-space: nowrap;
+}
+
+/* Always its own row, centred under the day-part badge (never squeezed in beside it). */
+.self-log-head {
+  display: block;
+  padding-right: 0;
+}
+.self-log-head .tod-badge {
+  margin: 0 0 4px;
+}
+.self-log-head .self-log-badge {
+  display: block;
+  margin: 0 auto 4px;
+  width: fit-content;
+}
