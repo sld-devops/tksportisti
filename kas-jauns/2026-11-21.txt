@@ -1,30 +1,23 @@
-TOMA KOMASA SPORTISTU PORTĀLS: KAS IR JAUNS (21.11.2026.)
+TOMA KOMASA SPORTISTU PORTĀLS: KAS IR JAUNS (22.11.2026.)
 
 SPORTISTIEM
 
-* Atbilde uz jautājumu tagad redzama turpat pie izpildes. Kamēr treneris nav atbildējis, pie izpildes ir rāmis "? Neatbildēts", bet kad ir atbildējis, tajā parādās "✔ Atbildēts" un trenera atbilde. Atbilde vairs netiek rādīta kartītes komentāra laukā. Atbilde atnāk arī e-pastā.
-* Treneris pie tavas izpildes var uzrakstīt savu komentāru. Tu to redzi zem sava komentāra.
-* Ja treniņam esi atzīmējis "Neizpildīts treniņš", ķeksi var noņemt arī pēc tam, kad esi ierakstījis izpildi.
-* Pašsajūtas skala ir pārrakstīta īsākos, sarunvalodas vārdos. Vecie ieraksti paliek un tiek atpazīti.
-* Sacensību rezultātam tagad var pievienot arī pašsajūtu (tāpat kā treniņam). Tā redzama sacensību sarakstā un nedēļas kalendārā.
-* Gada izvēle sānu panelī (2026 / 2027 / Visi) tagad pareizi pārslēdz arī žurnālu, dienasgrāmatu, testus un pārējos sarakstus. Iepriekš pārslēdzot uz 2027, vecie ieraksti palika redzami.
-* Mēneša skatā tavs paša ieraksts (bez plāna) ir atzīmēts ar 📝.
-* Nedēļas komentārā trenera teksts ir sadalīts divās daļās: "Pirms nedēļas" (ko vēlas sasniegt) un "Pēc nedēļas" (par paveikto).
-* E-pasti par treniņu plānu: "Nedēļas plāns gatavs" atnāk tikai vienu reizi par nedēļu un bez izmaiņu saraksta. Ja treneris vēlāk kaut ko maina, tas atnāk atsevišķā e-pastā "Treniņu plāns atjaunināts" ar konkrētajām dienām.
-* Sānu panelī "Ierobežojumi" ieraksts paliek redzams vēl 4 nedēļas pēc tam, kad tas beidzies, un to var labot vai dzēst. Vecāki ieraksti sarakstā vairs nerādās, bet kalendārā paliek.
+* Jautājums trenerim: kamēr treneris nav atbildējis, pie izpildes redzams "? Neatbildēts", pēc atbildes "✔ Atbildēts" un trenera teksts. Atbilde atnāk arī e-pastā.
+* Treneris pie tavas izpildes var atstāt savu komentāru, un tu to redzi zem sava.
+* Ja treniņam esi atzīmējis "Neizpildīts treniņš", atzīmi var noņemt arī pēc izpildes ierakstīšanas.
+* Pašsajūtas skala ir pārrakstīta īsākos, sarunvalodas vārdos. Vecie ieraksti paliek.
+* Sacensību rezultātam tagad var pievienot arī pašsajūtu.
+* Gada izvēle sānu panelī (2026 / 2027 / Visi) tagad pareizi pārslēdz visus sarakstus, arī žurnālu, dienasgrāmatu un testus.
+* Nedēļas komentārā trenera teksts ir divās daļās: "pirms nedēļas" un "pēc nedēļas".
+* E-pasts "Nedēļas plāns gatavs" nāk vienu reizi par nedēļu; vēlākas izmaiņas nāk atsevišķi kā "Treniņu plāns atjaunināts".
+* Sānu panelī "Ierobežojumi" ieraksts paliek redzams vēl 4 nedēļas pēc beigām un to var labot vai dzēst. Kalendārā vecie ieraksti paliek.
 
 TRENERIM
 
-* Atbildi uz jautājumu vari uzrakstīt tieši izpildes rāmī. Nospied Enter vai noklikšķini ārpus lauka, un tā saglabājas (pogas "Atbildēt" vairs nav). Jau uzrakstītu atbildi vari labot: noklikšķini tajā, pamaini un nospied Enter. Ja lauku iztukšo, jautājums atkal ir neatbildēts.
-* Pie katras sportista izpildes tagad vienmēr ir tavs komentāra lauks, arī ja sportists neko nav jautājis. Lai tas saglabātos, Supabase vienreiz jāpalaiž fails supabase/log_entries_coach_update.sql.
-* Treniņa dienas daļu vari nomainīt vienā klikšķī: nospied uz zīmītes kartītes augšā ("Rīts ▾") un izvēlies citu. To pašu vari izdarīt arī treniņa rediģēšanas logā laukā "Dienas daļa".
-* Sportistu sarakstā zaļš krusts nozīmē, ka sportists ir aizpildījis visu nedēļu (pilnībā saplānotā nedēļā katram treniņam ir izpilde vai atzīme "Neizpildīts"). Kad tas notiek, tev atnāk viens e-pasts "Nedēļa aizpildīta". Ja sportists neaizpilda, nenāk nekas.
-* Virs četriem nedēļu kvadrātiem sportistu sarakstā ir nedēļu datumi (diena un mēnesis), un šī nedēļa ir izcelta.
-* Nedēļas komentārs sportistam ir viens lauks divās daļās (pirms / pēc nedēļas) ar placeholderiem. "Nedēļa apskatīta" atzīme ir šī lauka apakšējā labajā stūrī.
-* Trenera komentāru lauki kartītēs sākas ar vienu rindu un paši paplašinās līdz teksta garumam.
-* Treniņa rediģēšanas logs ir sakārtots pa kartēm, un "Sacensību uzturs" ir zem "Naglenēm" un "Sacensību apaviem" gan tajā, gan treniņa veidotājā.
-* Visiem logiem ir vienots izskats, un visas pogas Dzēst / Labot / Atcelt ir vienāda izmēra. Dzēšanas pogām ir sarkans rāmis.
-* Sānu panelī "Ierobežojumi" ieraksts paliek redzams vēl 4 nedēļas pēc tam, kad tas beidzies. Dienai, kurā sportists nevar trenēties visu dienu, vairs nav trenera komentāra lodziņa.
-* Treniņa nosaukums tagad ir treniņa rāmī, tāpēc arī treniņi bez uzdevuma (piemēram, VFS Koptreniņš) izskatās vienādi ar pārējiem.
+* Atbildi uz jautājumu raksti tieši izpildes rāmī: Enter vai klikšķis ārpus lauka to saglabā (pogas "Atbildēt" vairs nav). Atbildi var labot vēlāk; ja lauku iztukšo, jautājums atkal ir neatbildēts.
+* Pie katras sportista izpildes vienmēr ir tavs komentāra lauks. Lai tas saglabātos, Supabase vienreiz jāpalaiž fails supabase/log_entries_coach_update.sql.
+* Treniņa dienas daļu maini vienā klikšķī: nospied uz zīmītes kartītes augšā ("Rīts ▾") un izvēlies citu. Tas pats ir arī rediģēšanas logā.
+* Sportistu sarakstā zaļš krusts nozīmē, ka sportists ir aizpildījis visu nedēļu, un tad tev atnāk viens e-pasts "Nedēļa aizpildīta". Ja neaizpilda, nenāk nekas.
+* Nedēļas komentārs sportistam ir viens lauks divās daļās (pirms / pēc nedēļas).
 
 Ja kaut kas nestrādā vai nav skaidrs, pajautā WhatsApp grupā "Toma sportisti".

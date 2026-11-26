@@ -1,0 +1,14 @@
+TOMA KOMASA SPORTISTU PORTĀLS: KAS IR JAUNS (26.11.2026.)
+
+SPORTISTIEM
+
+* Telefonā treniņa izpildes logā lauki "Garums/ilgums", "pulss" un "temps" vairs nepārklājas, bet ir cits zem cita.
+
+TRENERIM
+
+* Poga "Pievienot e-pastu paziņojumiem" ir pārcelta no galvenes uz sānu paneli "Sportistu pārvaldība" (apakšā), jo to vajag iestatīt tikai vienreiz.
+* E-pasta logā tagad ir minēti visi veidi, par ko tev nāk e-pasts, arī jautājumi un "Nedēļa aizpildīta".
+* Ja plānošanas panelī nav izvēlēts treniņa veids un tu spied "Ieplānot no rīta/pusdienā/vakarā", dienā ieplānojas atjaunojošais/lēnais skrējiens, nevis tukšs treniņš.
+* Treniņa rediģēšanas logs lielajos ekrānos ir šaurāks un kompaktāks.
+
+Ja kaut kas nestrādā vai nav skaidrs, pajautā WhatsApp grupā "Toma sportisti".
