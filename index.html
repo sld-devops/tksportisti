@@ -47,7 +47,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=1011" />
+    <link rel="stylesheet" href="styles.css?v=1016" />
   </head>
   <body>
     <div id="authView">
@@ -96,7 +96,7 @@
           <button id="installAppBtnCoach" class="secondary-action install-app-btn" type="button" hidden><span class="label-full">Instalēt lietotni</span><span class="label-short">Instalēt</span></button>
           <button id="screenViewBtn" class="secondary-action" type="button" hidden><span class="label-full"></span><span class="label-short"></span></button>
           <button id="accountSwitchBtn" class="secondary-action" type="button" hidden><span class="label-full"></span><span class="label-short"></span></button>
-          <button id="notifyEmailBtn" class="secondary-action" type="button"><span class="label-full">Paziņojumu e-pasts</span><span class="label-short">E-pasts</span></button>
+          <button id="notifyEmailBtn" class="secondary-action" type="button" hidden><span class="label-full">Paziņojumu e-pasts</span><span class="label-short">E-pasts</span></button>
           <button id="changePasswordBtn" class="secondary-action" type="button">Mainīt paroli</button>
           <button id="logoutBtn" class="secondary-action" type="button">Iziet</button>
         </div>
@@ -121,6 +121,11 @@
             </div>
             <div class="panel-body">
               <div id="adminAthleteList"></div>
+              <!-- Coach only (panels/calendar-link.js): the coach's own notification e-mail.
+                   Set once, so it lives at the bottom of this panel, out of the way. -->
+              <div class="coach-notify-box" id="coachNotifyBox" hidden>
+                <button class="secondary-action panel-add-btn" id="coachNotifyBtn" type="button">Pievienot e-pastu paziņojumiem</button>
+              </div>
             </div>
           </section>
 
@@ -1129,7 +1134,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="db.js?v=19" defer></script>
-    <script src="auth.js?v=6" defer></script>
+    <script src="auth.js?v=7" defer></script>
     <!-- Before the panels: it converts every date field the moment one appears. -->
     <script src="date-picker.js?v=5" defer></script>
     <script src="dialog-cards.js?v=1" defer></script>
@@ -1141,7 +1146,7 @@
     <script src="panels/restrictions.js?v=14" defer></script>
     <script src="panels/races.js?v=30" defer></script>
     <script src="panels/profile.js?v=10" defer></script>
-    <script src="panels/calendar-link.js?v=3" defer></script>
+    <script src="panels/calendar-link.js?v=4" defer></script>
     <script src="panels/stats.js?v=22" defer></script>
     <script src="panels/interval-history.js?v=12" defer></script>
     <script src="panels/diary.js?v=20" defer></script>
@@ -1151,6 +1156,6 @@
     <script src="panels/ruffier-test.js?v=20" defer></script>
     <script src="panels/lactate-test.js?v=20" defer></script>
     <script src="panels/self-log.js?v=16" defer></script>
-    <script src="app.js?v=246" defer></script>
+    <script src="app.js?v=247" defer></script>
   </body>
 </html>

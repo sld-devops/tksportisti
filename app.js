@@ -5090,6 +5090,14 @@ calendarGrid.addEventListener("click", async (event) => {
     const day = dayButton.dataset.day;
     const tod = dayButton.dataset.tod || "";
     if (isTimeSlotRestricted(day, tod || null)) return;
+    // Nothing picked in "Treniņu plānošana" yet: a day-part button then plans the
+    // most common training (easy run) instead of an empty one (owner, 2026-11-23).
+    // Goes through the same "change" the type dropdown fires, so the builder and
+    // its dropdown show the type afterwards.
+    if (!customType.value) {
+      customType.value = "Atjaunojošais/lēnais skrējiens";
+      customType.dispatchEvent(new Event("change"));
+    }
     if (!requireOtherRunName(customType.value, customName)) return;
     const training = getGeneratedTraining();
     if (training) {

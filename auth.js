@@ -405,7 +405,9 @@ notifyEmailBtn?.addEventListener("click", () => {
     const items = coach
       ? ["atzīmē treniņu kā neizpildītu",
          "pievieno vai maina veselības žurnāla ierakstu",
-         "pievieno vai maina ierobežojumu"]
+         "pievieno vai maina ierobežojumu",
+         "uzdod jautājumu trenerim",
+         "aizpilda visu nedēļu"]
       : ["maina treniņa uzdevumu",
          "pārceļ treniņu uz citu dienu",
          "dzēš treniņu",

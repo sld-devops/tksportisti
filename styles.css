@@ -7532,6 +7532,16 @@ body.is-dragging .session-card.is-draggable {
   }
 }
 
+/* Log dialog on a phone: the other three-column row (Garums/ilgums, pulss, temps)
+   one under another. In three ~100px columns "Vidējais/diapazona" cannot
+   break at the slash, so the pulse and pace labels ran into each other and the
+   pace box stuck out of the card (owner's phone, 2026-11-23). */
+@media (max-width: 560px) {
+  #logFormContent .field-grid-3:not(:has(.log-range-from)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* On the narrowest phones (320px) the stacked time box above was still 5px
    short of showing "76.5" whole. The dialog spends 46px a side on nested
    padding; giving 6px a side back is enough. Log dialog only. */
@@ -9138,4 +9148,52 @@ input.needs-value {
   display: block;
   margin: 0 auto 4px;
   width: fit-content;
+}
+
+/* Coach's "Pievienot e-pastu paziņojumiem" at the top of the sidebar (2026-11-23). */
+.coach-notify-box { margin: 10px 0 0; }
+.coach-notify-box .panel-add-btn { margin-bottom: 0; }
+
+/* Edit-training dialog on a wide screen: narrower, with the boxes no wider than
+   what they hold and compact buttons (owner, 2026-11-23: "inputs too long, too
+   much whitespace"). Phones and narrow screens are untouched. */
+@media (min-width: 1000px) {
+  #editPlanDialog {
+    max-width: min(780px, calc(100% - 48px));
+  }
+  #editPlanDialog form {
+    column-gap: 12px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
+    padding: 10px 12px;
+    row-gap: 8px;
+  }
+  #editPlanDialog .ep-top-card,
+  #editPlanDialog #epWarmupSection,
+  #editPlanDialog .ep-main-column,
+  #editPlanDialog #epCooldownSection,
+  #editPlanDialog .ep-preview-card {
+    padding: 10px 12px;
+  }
+  #editPlanDialog .field-grid {
+    gap: 8px;
+  }
+  #editPlanDialog .field-grid input {
+    max-width: 110px;
+    min-width: 0;
+    width: 100%;
+  }
+  #editPlanDialog #epMainDuration {
+    min-width: 0;
+  }
+  #editPlanDialog #epTypeDropdown {
+    max-width: 340px;
+  }
+  #editPlanDialog .dialog-actions.split-actions {
+    gap: 12px;
+    justify-content: center;
+  }
+  #editPlanDialog .dialog-actions.split-actions button {
+    flex: 0 0 auto;
+    min-width: 170px;
+  }
 }

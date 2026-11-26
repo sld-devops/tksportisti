@@ -17,7 +17,10 @@ function renderCalendarLink(show) {
   // The athlete's "notification e-mail" button moves from the header to this
   // box; the coach never sees the box, so the header button stays for them.
   // (notifyEmailBtn is declared in auth.js.)
-  if (typeof notifyEmailBtn !== "undefined" && notifyEmailBtn) notifyEmailBtn.style.display = show ? "none" : "";
+  // Since 2026-11-23 the header button is gone for both roles (it is `hidden`
+  // in index.html); the coach has the same button at the top of the sidebar.
+  const coachBox = document.getElementById("coachNotifyBox");
+  if (coachBox) coachBox.hidden = typeof isCoach !== "function" || !isCoach();
   // Leaving the athlete's own profile (e.g. switching role/account) closes it.
   if (!show) calendarLinkPanel.hidden = true;
 }
@@ -72,3 +75,4 @@ calendarLinkInput?.addEventListener("focus", () => calendarLinkInput.select());
 
 // Opens the very same dialog as the header button (auth.js owns its logic).
 document.getElementById("notifyEmailSideBtn")?.addEventListener("click", () => notifyEmailBtn.click());
+document.getElementById("coachNotifyBtn")?.addEventListener("click", () => notifyEmailBtn.click());
