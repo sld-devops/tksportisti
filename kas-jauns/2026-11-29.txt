@@ -1,0 +1,15 @@
+TOMA KOMASA SPORTISTU PORTĀLS: KAS IR JAUNS (29.11.2026.)
+
+SPORTISTIEM
+
+* Profila kartē blakus Garmin un Strava tagad ir arī spiežami logo uz tavām lapām LVS, Sportlat un Skriesim.lv. Ja tev tur vēl nav saites, ielīmē to lodziņā un nospied Enter. Treniņu plāna arhīvs ir tajā pašā kartē, augšā, un spiežams ir viss bloks.
+* Ja treneris treniņam nav norādījis garumu, izpildes logā tāpat ir lodziņš "Garums/ilgums" (un skrējieniem arī pulss un temps), lai vari ierakstīt, cik paveici. VFS/SFS koptreniņā jau iepriekš ierakstīts 1h, jo koptreniņi vienmēr ir stundu gari.
+* Bibliotēka tagad saucas "Fiziskās sagatavotības bibliotēka". Tajā ir trīs pogas: "Video pamācības", "Vingrojumu teksta pamācības" (PDF treniņi) un "Sīkāk par skrējienu tipiem". Pēdējā ir četri jauni trenera video par atjaunojošajiem, vidējas intensitātes, tempa un gariem treniņiem.
+* PDF sarakstam ir jauna grupa "Pliometrija" (pēdas bez apaviem un pliometrija, lēcieni), un grupu virsraksti ir labāk redzami.
+
+TRENERIM
+
+* Tu vari labot visas sportista saites (Garmin, Strava, arhīvs, LVS, Sportlat, Skriesim.lv), ne tikai sportists pats. Saites no tavas tabulas ir ielikušas tiem sportistiem, kas ir portālā un kam tās vēl nebija.
+* Treniņa veidiem iesildīšanās un atsildīšanās tagad ir ķeksis blakus virsrakstam: ar ķeksi redzami lauki, bez ķeksa nav. Intervāliem, tempa un taku/kalnu skrējieniem ķeksis jau ir ielikts, pārējiem sākumā nav.
+
+Ja kaut kas nestrādā vai nav skaidrs, pajautā WhatsApp grupā "Toma sportisti".
