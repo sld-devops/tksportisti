@@ -3653,6 +3653,22 @@ label {
   height: auto;
   max-width: 100%;
 }
+/* LVS, Sportlat and Skriesim.lv (added 2026-11-29): three more link logos in
+   the same row pattern. Different shapes, so each gets its own size - LVS is the
+   crest with its name beside it (as in the athletics.lv header), Sportlat
+   and Skriesim.lv are wordmarks. */
+.profile-logo-lvs {
+  width: 120px;
+  height: auto;
+}
+.profile-logo-sportlat {
+  width: 99px;
+  height: auto;
+}
+.profile-logo-skriesim {
+  width: 99px;
+  height: auto;
+}
 .profile-logo:hover {
   opacity: 1;
 }
@@ -3674,6 +3690,39 @@ label {
 .profile-section {
   border-top: 1px solid var(--line);
   padding-top: 12px;
+}
+
+/* The archive: words and Sheets icon side by side, the whole block one link. */
+.profile-url-row a.profile-url-block {
+  align-items: center;
+  word-break: normal;
+  border-radius: 8px;
+  color: var(--ink);
+  display: flex;
+  gap: 8px;
+  padding: 4px 6px;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.profile-url-row a.profile-url-block:hover {
+  background: var(--panel-row-hover);
+}
+.profile-url-block .profile-logo {
+  flex: none;
+}
+.profile-url-caption {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* One column, top to bottom: the training archive, then Garmin, Strava, LVS,
+   Sportlat, Skriesim.lv (owner, 2026-11-29). Every row after the archive is
+   closed off by the same thin line as the one under the athlete's name. */
+#profileCard .profile-section > .profile-link-extra {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding-top: 6px;
 }
 
 .hr-zones {
@@ -7476,13 +7525,23 @@ body.is-dragging .session-card.is-draggable {
 }
 
 /* Group heading inside the exercise-PDF dropdown (VFS, SFS, ...). */
+/* A group heading (VFS, SFS, Pliometrija, Iesildīšanās): a tinted band with a dark
+   bar on its left, so it reads as a section and not as a faint label (owner,
+   2026-11-29). */
 .video-menu-group {
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 8px 10px 2px;
+  background: var(--surface-hover);
+  border-left: 4px solid var(--brand);
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  margin: 10px 0 4px;
+  padding: 6px 10px;
   text-transform: uppercase;
+}
+.video-menu-group:first-child {
+  margin-top: 2px;
 }
 
 /* The ▾ on header menu buttons wraps under the text on a phone; desktop layout only. */
@@ -7708,24 +7767,33 @@ input.needs-value {
   }
 }
 
-/* The library list is meant to be seen whole, without scrolling (owner, 2026-11-15):
-   as tall as the screen allows. The Video pamācības trigger is a button inside it
-   and the video flyout is a second list beside it. */
-#exerciseMenuList {
+/* The PDF list (flyout of "Vingrojumu teksta pamācības") is meant to be seen whole,
+   without scrolling (owner, 2026-11-15): as tall as the screen allows. */
+#pdfSubList {
   max-height: calc(100vh - 90px);
+  max-width: min(480px, 90vw);
 }
 
 /* Same button as the ones in the header (.secondary-action: peach gradient,
    edge); only its width and spacing inside the list are set here. */
 .video-menu-list .video-submenu-trigger {
   display: block;
-  margin: 8px 4px 4px;
+  margin: 4px 4px 4px;
   text-align: center;
   width: calc(100% - 8px);
 }
 
 .video-sub-list {
   z-index: 1003; /* above the library list it hangs from */
+}
+
+/* "Vingrojumu teksta pamācības ▸" is the longest button; without the room its arrow
+   dropped to a second line. */
+#exerciseMenuList {
+  min-width: 300px;
+}
+.video-menu-list .video-submenu-trigger {
+  white-space: nowrap;
 }
 
 /* "Nav veiktu ierakstu" in a sidebar panel that has nothing in it yet. */
@@ -7797,7 +7865,7 @@ input.needs-value {
     max-height: calc(100vh / 0.8 - 28px);
     max-height: calc(100dvh / 0.8 - 28px);
   }
-  #exerciseMenuList {
+  #pdfSubList {
     max-height: calc(100vh / 0.8 - 90px);
   }
 }
@@ -9196,4 +9264,47 @@ input.needs-value {
     flex: 0 0 auto;
     min-width: 170px;
   }
+}
+
+/* Test account: last in the athlete list; the one line above it is light pink */
+#athleteDropdown .athlete-row:has(+ .athlete-row-test-first) {
+  border-bottom-color: #f0b8c6;
+}
+
+/* Pamatdaļa boxes with hidden siblings (VFS/SFS, Velo): the grid's unused second
+   column no longer stretches into an empty gap, and the thin divider is drawn
+   only while another visible box follows. */
+#mainFields .field-grid,
+#epMainFields .field-grid {
+  justify-content: start;
+}
+#mainFields .field-grid > label:not(:has(~ label:not([hidden])))::after,
+#epMainFields .field-grid > label:not(:has(~ label:not([hidden])))::after {
+  display: none;
+}
+
+/* The day-part and rest-day buttons never break onto two lines: in a narrow
+   day column the text shrinks with the column instead (capped at the usual size). */
+.calendar-grid .day-column {
+  container-type: inline-size;
+}
+.calendar-grid .time-of-day-buttons .add-day-button,
+.calendar-grid .add-day-button.rest-day-toggle-btn {
+  font-size: min(0.85rem, 7.4cqw);
+  white-space: nowrap;
+}
+
+/* Tick box beside the Iesildīšanās / Atsildīšanās headings (types where they are optional). */
+.section-label .section-toggle {
+  display: inline-flex;
+  margin: 0 0 0 8px;
+  padding: 2px 6px;
+  vertical-align: middle;
+  text-transform: none;
+}
+.section-label .section-toggle[hidden] {
+  display: none;
+}
+.section-label .section-toggle input {
+  accent-color: var(--brand);
 }

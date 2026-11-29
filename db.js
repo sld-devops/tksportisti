@@ -82,11 +82,18 @@ async function updateProfile(userId, updates) {
 async function getAthletes() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return [];
-  const { data } = await supabase
+  const base = "id, full_name, group_name, role, hr_zones, thresholds, pace_hr_map, garmin_url, strava_url, spreadsheet_url, notify_email";
+  let { data, error } = await supabase
     .from("profiles")
-    .select("id, full_name, group_name, role, hr_zones, thresholds, pace_hr_map, garmin_url, strava_url, spreadsheet_url, notify_email")
+    .select(base + ", lvs_url, sportlat_url, skriesim_url")
     .neq("role", "coach")
     .order("full_name");
+  // Until supabase/profile_extra_links.sql has been run the three new columns
+  // do not exist and the whole query is refused - without this retry the coach
+  // would see an empty athlete list instead of just missing logos.
+  if (error) {
+    ({ data } = await supabase.from("profiles").select(base).neq("role", "coach").order("full_name"));
+  }
   return data || [];
 }
 

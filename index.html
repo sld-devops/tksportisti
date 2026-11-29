@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="lv">
+<html lang="lv" spellcheck="false">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
@@ -47,7 +47,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=1016" />
+    <link rel="stylesheet" href="styles.css?v=1022" />
   </head>
   <body>
     <div id="authView">
@@ -88,7 +88,7 @@
             <p class="eyebrow">Toma Komasa</p>
             <h1>SPORTISTU PORTĀLS</h1>
           </div>
-          <button id="exerciseLibraryBtn" class="secondary-action" type="button" aria-haspopup="true" aria-expanded="false"><span class="label-full">VFS/SFS/Iesildīšanās/Drill bibliotēka<span class="video-arrow"> ▾</span></span><span class="label-mid">Vingrinājumu bibliotēka</span><span class="label-short">Bibliotēka<span class="video-arrow"> ▾</span></span></button>
+          <button id="exerciseLibraryBtn" class="secondary-action" type="button" aria-haspopup="true" aria-expanded="false"><span class="label-full">Fiziskās sagatavotības bibliotēka<span class="video-arrow"> ▾</span></span><span class="label-mid">Fiziskās sagatavotības bibliotēka</span><span class="label-short">Bibliotēka<span class="video-arrow"> ▾</span></span></button>
           <button id="guideBtn" class="secondary-action video-menu" type="button"><span class="label-full">Portāla lietošanas instrukcija</span><span class="label-short">Lietošanas instrukcija</span></button>
         </div>
         <div class="header-right">
@@ -103,6 +103,8 @@
       </header>
 
       <div id="videoSubList" class="video-menu-list video-sub-list" hidden></div>
+      <div id="pdfSubList" class="video-menu-list video-sub-list" hidden></div>
+      <div id="typesSubList" class="video-menu-list video-sub-list" hidden></div>
       <div id="exerciseMenuList" class="video-menu-list" hidden></div>
       <div id="plannerBackdrop"></div>
       <div class="app-body">
@@ -392,11 +394,7 @@
                   </label>
                   <div class="builder-sections-row">
                     <div id="warmupSection">
-                      <p class="section-label">Iesildīšanās</p>
-                      <label class="checkbox-row" id="warmupToggleRow" hidden>
-                        <input id="includeWarmup" type="checkbox" />
-                        <span>Iesildīšanās</span>
-                      </label>
+                      <p class="section-label">Iesildīšanās <label class="checkbox-row section-toggle" id="warmupToggleRow" hidden><input id="includeWarmup" type="checkbox" aria-label="Iesildīšanās" /></label></p>
                       <div class="field-grid" id="warmupFields">
                         <label>Garums/ilgums <input id="warmupDuration" type="text" /></label>
                         <label>Pulss <input id="warmupPulse" type="text" /></label>
@@ -413,18 +411,6 @@
                       </label>
                     </div>
                     <div class="main-content-column">
-                      <label class="checkbox-row" id="spikesRow" hidden>
-                        <input id="spikes" type="checkbox" />
-                        <span>Naglenes</span>
-                      </label>
-                      <label class="checkbox-row" id="raceShoesRow" hidden>
-                        <input id="raceShoes" type="checkbox" />
-                        <span>Sacensību apavi</span>
-                      </label>
-                      <label class="checkbox-row" id="raceNutritionRow" hidden>
-                        <input id="raceNutrition" type="checkbox" />
-                        <span>Sacensību uzturs</span>
-                      </label>
                       <div id="intervalFields">
                         <p class="section-label">Pamatdaļa</p>
                         <div class="field-grid-4">
@@ -462,6 +448,10 @@
                           <label id="stridesDetailRow" hidden>Skaits un garums
                             <input id="stridesDetail" type="text" placeholder="piem. 6x100m" />
                           </label>
+                          <label class="checkbox-row">
+                            <input id="includePlyo" type="checkbox" />
+                            <span>Pliometrija</span>
+                          </label>
                         </div>
                       </div>
                       <label id="freeTextRow" hidden>
@@ -477,13 +467,21 @@
                           <input id="mainAdditional" type="text" />
                         </label>
                       </div>
+                      <label class="checkbox-row" id="spikesRow" hidden>
+                        <input id="spikes" type="checkbox" />
+                        <span>Naglenes</span>
+                      </label>
+                      <label class="checkbox-row" id="raceShoesRow" hidden>
+                        <input id="raceShoes" type="checkbox" />
+                        <span>Sacensību apavi</span>
+                      </label>
+                      <label class="checkbox-row" id="raceNutritionRow" hidden>
+                        <input id="raceNutrition" type="checkbox" />
+                        <span>Sacensību uzturs</span>
+                      </label>
                     </div>
                     <div id="cooldownSection">
-                      <p class="section-label">Atsildīšanās</p>
-                      <label class="checkbox-row" id="cooldownToggleRow" hidden>
-                        <input id="includeCooldown" type="checkbox" />
-                        <span>Atsildīšanās</span>
-                      </label>
+                      <p class="section-label">Atsildīšanās <label class="checkbox-row section-toggle" id="cooldownToggleRow" hidden><input id="includeCooldown" type="checkbox" aria-label="Atsildīšanās" /></label></p>
                       <div class="field-grid" id="cooldownFields">
                         <label>Garums/ilgums <input id="cooldownDuration" type="text" /></label>
                         <label>Pulss <input id="cooldownPulse" type="text" /></label>
@@ -705,11 +703,7 @@
         </div>
 
         <div id="epWarmupSection">
-          <p class="section-label">Iesildīšanās</p>
-          <label class="checkbox-row" id="epWarmupToggleRow" hidden>
-            <input id="epIncludeWarmup" type="checkbox" />
-            <span>Iesildīšanās</span>
-          </label>
+          <p class="section-label">Iesildīšanās <label class="checkbox-row section-toggle" id="epWarmupToggleRow" hidden><input id="epIncludeWarmup" type="checkbox" aria-label="Iesildīšanās" /></label></p>
           <div class="field-grid" id="epWarmupFields">
             <label>Garums/ilgums <input id="epWarmupDuration" type="text" /></label>
             <label>Pulss <input id="epWarmupPulse" type="text" /></label>
@@ -730,6 +724,10 @@
              .main-content-column does in the training builder. Only one of the
              three variants below is ever visible at a time. -->
         <div class="ep-main-column">
+        <label id="epCustomNameRow" hidden>
+          Nosaukums (obligāts)
+          <input id="epCustomName" type="text" placeholder="Fartleks, Latvijas Kontūras skrējiens, u.c." />
+        </label>
         <div id="epIntervalFields">
           <p class="section-label">Pamatdaļa</p>
           <div class="field-grid">
@@ -767,27 +765,16 @@
             <label id="epStridesDetailRow" hidden>Skaits un garums
               <input id="epStridesDetail" type="text" placeholder="piem. 6x100m" />
             </label>
+            <label class="checkbox-row">
+              <input id="epIncludePlyo" type="checkbox" />
+              <span>Pliometrija</span>
+            </label>
           </div>
         </div>
 
         <label class="checkbox-row" id="epKoptreniņšRow" hidden>
           <input id="epIncludeKoptreniņš" type="checkbox" />
           <span>Koptreniņš</span>
-        </label>
-
-        <label class="checkbox-row" id="epSpikesRow" hidden>
-          <input id="epSpikes" type="checkbox" />
-          <span>Naglenes</span>
-        </label>
-
-        <label class="checkbox-row" id="epRaceShoesRow" hidden>
-          <input id="epRaceShoes" type="checkbox" />
-          <span>Sacensību apavi</span>
-        </label>
-
-        <label class="checkbox-row" id="epRaceNutritionRow">
-          <input id="epRaceNutrition" type="checkbox" />
-          <span>Sacensību uzturs</span>
         </label>
 
         <label id="epFreeTextRow" hidden>
@@ -805,18 +792,25 @@
           </label>
         </div>
 
-        <label id="epCustomNameRow" hidden>
-          Nosaukums (obligāts)
-          <input id="epCustomName" type="text" placeholder="Fartleks, Latvijas Kontūras skrējiens, u.c." />
+        <label class="checkbox-row" id="epSpikesRow" hidden>
+          <input id="epSpikes" type="checkbox" />
+          <span>Naglenes</span>
         </label>
+
+        <label class="checkbox-row" id="epRaceShoesRow" hidden>
+          <input id="epRaceShoes" type="checkbox" />
+          <span>Sacensību apavi</span>
+        </label>
+
+        <label class="checkbox-row" id="epRaceNutritionRow">
+          <input id="epRaceNutrition" type="checkbox" />
+          <span>Sacensību uzturs</span>
+        </label>
+
         </div>
 
         <div id="epCooldownSection">
-          <p class="section-label">Atsildīšanās</p>
-          <label class="checkbox-row" id="epCooldownToggleRow" hidden>
-            <input id="epIncludeCooldown" type="checkbox" />
-            <span>Atsildīšanās</span>
-          </label>
+          <p class="section-label">Atsildīšanās <label class="checkbox-row section-toggle" id="epCooldownToggleRow" hidden><input id="epIncludeCooldown" type="checkbox" aria-label="Atsildīšanās" /></label></p>
           <div class="field-grid" id="epCooldownFields">
             <label>Garums/ilgums <input id="epCooldownDuration" type="text" /></label>
             <label>Pulss <input id="epCooldownPulse" type="text" /></label>
@@ -1156,6 +1150,6 @@
     <script src="panels/ruffier-test.js?v=20" defer></script>
     <script src="panels/lactate-test.js?v=20" defer></script>
     <script src="panels/self-log.js?v=16" defer></script>
-    <script src="app.js?v=247" defer></script>
+    <script src="app.js?v=253" defer></script>
   </body>
 </html>

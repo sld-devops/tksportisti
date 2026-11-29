@@ -6,7 +6,7 @@
 
 // #region Two-way "seen" tracking (pace/HR, HR zones, thresholds)
 const profileCard = document.getElementById("profileCard");
-const urlEditState = { garmin: false, strava: false, spreadsheet: false };
+const urlEditState = { garmin: false, strava: false, spreadsheet: false, lvs: false, sportlat: false, skriesim: false };
 
 // Pace/HR is edited by both the coach and the athlete, so each side gets a
 // badge when the *other* one changed it. Who-and-when rides along inside the
@@ -109,24 +109,31 @@ function renderProfile() {
     ? athletes.find((a) => a.id === athleteId) || currentProfile
     : currentProfile;
   const canEdit = currentUser.id === athleteId;
-  const canEditUrls = profile.role === "athlete" && canEdit;
+  // The coach may fix any athlete's links too (owner, 2026-11-29); `profile` is
+  // the selected athlete for the coach, so this never opens the coach's own.
+  const canEditUrls = profile.role === "athlete" && (canEdit || isCoach());
 
   // A function can also be declared INSIDE another function (here - inside
   // renderProfile()). urlRow is visible only in here, and only exists for as
   // long as renderProfile is running - convenient, since it uses
   // renderProfile's variables (canEditUrls) and no one else needs this helper.
-  function urlRow(id, label, field, url, logo, placeholder) {
+  // `caption` (only the training archive uses it) is the words that go with the
+  // logo. When a link is saved they sit INSIDE the anchor next to the logo, so
+  // the whole block is one click target; while the box is being filled in they
+  // stand above it, as the label text always did.
+  function urlRow(id, label, field, url, logo, placeholder, caption = "") {
     const editing = canEditUrls && (urlEditState[field] || !url);
+    const captionHtml = caption ? `<span class="profile-url-caption">${caption}</span>` : "";
     if (editing) {
-      return `<input id="${id}" value="${url || ""}" placeholder="${placeholder}" />`;
+      return `${captionHtml}<input id="${id}" value="${url || ""}" placeholder="${placeholder}" />`;
     }
     if (url) {
       const editBtn = canEditUrls
         ? `<button class="url-edit-btn" data-field="${field}" type="button">Labot</button>`
         : "";
-      return `<div class="profile-url-row"><a href="${url}" target="_blank" rel="noopener"><img class="profile-logo profile-logo-${field}" src="${logo}" alt="${label}"></a>${editBtn}</div>`;
+      return `<div class="profile-url-row"><a class="${caption ? "profile-url-block" : ""}" href="${url}" target="_blank" rel="noopener">${captionHtml}<img class="profile-logo profile-logo-${field}" src="${logo}" alt="${label}"></a>${editBtn}</div>`;
     }
-    return `<span class="muted">— Nav norādīts</span>`;
+    return `${captionHtml}<span class="muted">— Nav norādīts</span>`;
   }
 
   profileCard.innerHTML = `
@@ -134,14 +141,15 @@ function renderProfile() {
       <div class="profile-name">${profile.full_name}</div>
     </div>
     <section class="profile-section">
-      <label>${urlRow("editGarminUrl", "Garmin", "garmin", profile.garmin_url, "https://pngimg.com/uploads/garmin/garmin_PNG5.png", "https://connect.garmin.com/...")}</label>
-      <label>${urlRow("editStravaUrl", "Strava", "strava", profile.strava_url, "https://upload.wikimedia.org/wikipedia/commons/c/cb/Strava_Logo.svg", "https://strava.com/...")}</label>
-      <label>Treniņu plāna arhīvs
-        ${urlRow("editSpreadsheetUrl", "Kalendāra arhīvs", "spreadsheet", profile.spreadsheet_url, "https://cloud.gmelius.com/public/logos/google/Google_Sheets_Logo_512px.png", "https://docs.google.com/spreadsheets/...")}
-      </label>
+      <label class="profile-link-archive">${urlRow("editSpreadsheetUrl", "Kalendāra arhīvs", "spreadsheet", profile.spreadsheet_url, "https://cloud.gmelius.com/public/logos/google/Google_Sheets_Logo_512px.png", "https://docs.google.com/spreadsheets/...", "Treniņu plāna arhīvs")}</label>
+      <label class="profile-link-extra">${urlRow("editGarminUrl", "Garmin", "garmin", profile.garmin_url, "https://pngimg.com/uploads/garmin/garmin_PNG5.png", "https://connect.garmin.com/...")}</label>
+      <label class="profile-link-extra">${urlRow("editStravaUrl", "Strava", "strava", profile.strava_url, "https://upload.wikimedia.org/wikipedia/commons/c/cb/Strava_Logo.svg", "https://strava.com/...")}</label>
+      <label class="profile-link-extra">${urlRow("editLvsUrl", "LVS", "lvs", profile.lvs_url, "images/links/lvs.png", "https://athletics.lv/...")}</label>
+      <label class="profile-link-extra">${urlRow("editSportlatUrl", "Sportlat", "sportlat", profile.sportlat_url, "images/links/sportlat.png", "https://www.sportlat.lv/...")}</label>
+      <label class="profile-link-extra">${urlRow("editSkriesimUrl", "Skriesim.lv", "skriesim", profile.skriesim_url, "images/links/skriesim.png", "https://skriesim.lv/...")}</label>
     </section>
   `;
-  ["editGarminUrl", "editStravaUrl", "editSpreadsheetUrl"].forEach(id => {
+  ["editGarminUrl", "editStravaUrl", "editSpreadsheetUrl", "editLvsUrl", "editSportlatUrl", "editSkriesimUrl"].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
       el.addEventListener("blur", saveProfileUrls);
@@ -481,6 +489,9 @@ const PROFILE_URL_FIELDS = [
   ["editGarminUrl", "garmin_url"],
   ["editStravaUrl", "strava_url"],
   ["editSpreadsheetUrl", "spreadsheet_url"],
+  ["editLvsUrl", "lvs_url"],
+  ["editSportlatUrl", "sportlat_url"],
+  ["editSkriesimUrl", "skriesim_url"],
 ];
 
 // Chrome fires a second "blur" when the focused input is removed, and this
@@ -509,6 +520,10 @@ async function saveProfileUrls() {
     if (profile.id === currentUser.id) {
       currentProfile = await getProfile(currentUser.id);
     }
+    // When the coach edits an athlete, renderProfile() reads that athlete from
+    // the cached `athletes` list - without this the new link would not show.
+    const idx = athletes.findIndex((a) => a.id === profile.id);
+    if (idx !== -1) Object.assign(athletes[idx], updates);
     // Object.keys(object) returns the object's list of keys as an array (like
     // Python `dict.keys()`), so it can be iterated with .forEach(); further
     // down, Object.entries() does the same thing, but for each key+value pair
@@ -533,6 +548,7 @@ async function saveProfileUrls() {
     if (focusedId) document.getElementById(focusedId)?.focus();
   } catch (e) {
     console.error(e);
+    alert("Saglabāšana neizdevās (iespējams, trūkst tiesību).");
   } finally {
     savingProfileUrls = false;
   }

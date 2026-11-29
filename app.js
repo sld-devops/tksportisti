@@ -199,6 +199,7 @@ const mainAdditional = document.getElementById("mainAdditional");
 const mainDrills = document.getElementById("mainDrills");
 const includeStrides = document.getElementById("includeStrides");
 const stridesDetail = document.getElementById("stridesDetail");
+const includePlyo = document.getElementById("includePlyo");
 const mainDuration = document.getElementById("mainDuration");
 const mainExtraSection = document.getElementById("mainExtraSection");
 const mainFields = document.getElementById("mainFields");
@@ -377,6 +378,15 @@ function supportsRaceNutrition(type) {
   return isIntervalType(type) || type === "Garais skrējiens" || type === "Tempa skrējiens" || isFreeTextType(type);
 }
 
+// Warm-up / cool-down: every type except VFS/SFS/Velo has a tick box beside the
+// heading and its fields show only while it is ticked. Both interval kinds, tempo
+// and trail runs start ticked (can be unticked); the others start unticked
+// (owner, 2026-11-28).
+function warmCoolAlwaysShown(type) {
+  return type === SAME_INTERVAL_TYPE || type === "Intervāli" || type === VAR_INTERVAL_TYPE
+    || type === "Tempa skrējiens" || type === TRAIL_TYPE;
+}
+
 function supportsStrides(type) {
   return type === "Atjaunojošais/lēnais skrējiens" || type === "Vidējas intensitātes skrējiens";
 }
@@ -388,6 +398,11 @@ function buildStridesLine(checked, detail) {
   if (!checked) return "";
   const d = (detail || "").trim();
   return d ? `${STRIDES_LABEL}: ${d}` : STRIDES_LABEL;
+}
+// "Pliometrija" — a bare tick-box line under "Kāpinājumi", same two types.
+const PLYO_LABEL = "Pliometrija";
+function isPlyoLine(line) {
+  return typeof line === "string" && line.trim() === PLYO_LABEL;
 }
 function stridesDetailOf(line) {
   const i = line.indexOf(":");
@@ -493,6 +508,7 @@ function getGeneratedTraining() {
   if (supportsStrides(type)) {
     const strides = buildStridesLine(includeStrides.checked, stridesDetail.value);
     if (strides) lines.push(strides);
+    if (includePlyo.checked) lines.push(PLYO_LABEL);
   }
 
   const footwearParts = [];
@@ -601,6 +617,7 @@ function getEditPlanTraining() {
   if (supportsStrides(type)) {
     const strides = buildStridesLine(getBool("epIncludeStrides"), getVal("epStridesDetail"));
     if (strides) lines.push(strides);
+    if (getBool("epIncludePlyo")) lines.push(PLYO_LABEL);
   }
 
   const footwearParts = [];
@@ -1350,13 +1367,19 @@ function renderAthleteDropdown() {
     weekColLabels.map((l, i) => `<span class="week-col-label${i === 0 ? " is-this-week" : ""}">${l}</span>`).join("") +
     `</span></div>`;
 
-  list.innerHTML = weekHeader + athletes
-    .map((a) => {
+  // The test account always sits last, under a thin line after the real athletes.
+  const listAthletes = athletes.filter((a) => a.full_name !== TEST_ATHLETE_NAME)
+    .concat(athletes.filter((a) => a.full_name === TEST_ATHLETE_NAME));
+  const firstTestIdx = listAthletes.findIndex((a) => a.full_name === TEST_ATHLETE_NAME);
+
+  list.innerHTML = weekHeader + listAthletes
+    .map((a, idx) => {
       const isSelected = a.id === athleteSelect.value;
       const healthBadge = athleteHealthSet.has(a.id) ? '<span class="health-dropdown-badge">⚕</span> ' : "";
       const notCompletedBadge = athleteNotCompletedSet.has(a.id) ? '<span class="not-completed-icon">!</span> ' : "";
       const diaryBadge = athleteDiarySet.has(a.id) ? '<span class="diary-dropdown-badge" title="Jauns dienasgrāmatas ieraksts">📒</span> ' : "";
-      return `<div class="athlete-row ${isSelected ? "selected" : ""}" data-athlete-id="${a.id}">
+      const testSep = idx === firstTestIdx && idx > 0 ? " athlete-row-test-first" : "";
+      return `<div class="athlete-row ${isSelected ? "selected" : ""}${testSep}" data-athlete-id="${a.id}">
         <span class="athlete-name">${healthBadge}${notCompletedBadge}${diaryBadge}${athleteQuestionSet.has(a.id) ? '<span class="question-dropdown-badge" title="Jautājums gaida atbildi">❓</span> ' : ""}${a.full_name}</span>
         <span class="athlete-indicators">${weekIndicators(a.id)}</span>
       </div>`;
@@ -1741,7 +1764,7 @@ function renderCustomBuilder() {
 
   const stridesAllowed = supportsStrides(type);
   document.getElementById("stridesRow").hidden = !stridesAllowed;
-  if (!stridesAllowed) { includeStrides.checked = false; stridesDetail.value = ""; }
+  if (!stridesAllowed) { includeStrides.checked = false; stridesDetail.value = ""; includePlyo.checked = false; }
   document.getElementById("stridesDetailRow").hidden = !includeStrides.checked;
 
   raceNutritionRow.hidden = !(supportsRaceNutrition(type) || raceNutrition.checked);
@@ -1762,27 +1785,28 @@ function renderCustomBuilder() {
 
   document.getElementById("customNameRow").hidden = !isOtherRun;
 
-  // "Cita veida treniņš" has the same warm-up / cool-down tick boxes as a long run.
-  // The Iesildīšanās / Atsildīšanās tick boxes are gone (owner, 2026-11-15): a part
-  // with no duration is left out of the details anyway, so ticking added nothing.
-  warmupToggleRow.hidden = true;
-  cooldownToggleRow.hidden = true;
-
-  if (isSimple || isVelo) {
-    document.getElementById("warmupSection").hidden = true;
-    document.getElementById("cooldownSection").hidden = true;
-    warmupFields.hidden = true;
-    cooldownFields.hidden = true;
-    document.getElementById("warmupAdditionalRow").hidden = true;
-    document.getElementById("cooldownAdditionalRow").hidden = true;
-  } else {
-    document.getElementById("warmupSection").hidden = false;
-    document.getElementById("cooldownSection").hidden = false;
-    warmupFields.hidden = false;
-    cooldownFields.hidden = false;
-    document.getElementById("warmupAdditionalRow").hidden = false;
-    document.getElementById("cooldownAdditionalRow").hidden = false;
+  const noWarmCool = isSimple || isVelo;
+  warmupToggleRow.hidden = noWarmCool;
+  cooldownToggleRow.hidden = noWarmCool;
+  const warmupOpen = !noWarmCool && includeWarmup.checked;
+  const cooldownOpen = !noWarmCool && includeCooldown.checked;
+  // A closed part is emptied, so nothing typed earlier slips into the training.
+  if (!warmupOpen) {
+    warmupDuration.value = ""; warmupPulse.value = "";
+    document.getElementById("warmupAdditional").value = "";
+    includeDrills.checked = false;
   }
+  if (!cooldownOpen) {
+    cooldownDuration.value = ""; cooldownPulse.value = "";
+    document.getElementById("cooldownAdditional").value = "";
+  }
+  document.getElementById("warmupSection").hidden = noWarmCool;
+  document.getElementById("cooldownSection").hidden = noWarmCool;
+  warmupFields.hidden = !warmupOpen;
+  cooldownFields.hidden = !cooldownOpen;
+  document.getElementById("warmupAdditionalRow").hidden = !warmupOpen;
+  document.getElementById("cooldownAdditionalRow").hidden = !cooldownOpen;
+  drillsRow.hidden = isEasyOrLong || noWarmCool || !warmupOpen;
 
   const mainPulseLabel = document.getElementById("mainPulseLabel");
   const mainPaceLabel = document.getElementById("mainPaceLabel");
@@ -1837,6 +1861,7 @@ function renderEditPlanBuilder() {
   if (!epStridesAllowed) {
     document.getElementById("epIncludeStrides").checked = false;
     document.getElementById("epStridesDetail").value = "";
+    document.getElementById("epIncludePlyo").checked = false;
   }
   document.getElementById("epStridesDetailRow").hidden = !document.getElementById("epIncludeStrides").checked;
 
@@ -1857,24 +1882,25 @@ function renderEditPlanBuilder() {
 
   document.getElementById("epCustomNameRow").hidden = !isOtherRun;
 
-  document.getElementById("epWarmupToggleRow").hidden = true;
-  document.getElementById("epCooldownToggleRow").hidden = true;
-
-  if (isSimple || isVelo) {
-    document.getElementById("epWarmupSection").hidden = true;
-    document.getElementById("epCooldownSection").hidden = true;
-    document.getElementById("epWarmupFields").hidden = true;
-    document.getElementById("epCooldownFields").hidden = true;
-    document.getElementById("epWarmupAdditionalRow").hidden = true;
-    document.getElementById("epCooldownAdditionalRow").hidden = true;
-  } else {
-    document.getElementById("epWarmupSection").hidden = false;
-    document.getElementById("epCooldownSection").hidden = false;
-    document.getElementById("epWarmupFields").hidden = false;
-    document.getElementById("epCooldownFields").hidden = false;
-    document.getElementById("epWarmupAdditionalRow").hidden = false;
-    document.getElementById("epCooldownAdditionalRow").hidden = false;
+  const epNoWarmCool = isSimple || isVelo;
+  document.getElementById("epWarmupToggleRow").hidden = epNoWarmCool;
+  document.getElementById("epCooldownToggleRow").hidden = epNoWarmCool;
+  const epWarmupOpen = !epNoWarmCool && document.getElementById("epIncludeWarmup").checked;
+  const epCooldownOpen = !epNoWarmCool && document.getElementById("epIncludeCooldown").checked;
+  if (!epWarmupOpen) {
+    ["epWarmupDuration", "epWarmupPulse", "epWarmupAdditional"].forEach((id) => { document.getElementById(id).value = ""; });
+    document.getElementById("epIncludeDrills").checked = false;
   }
+  if (!epCooldownOpen) {
+    ["epCooldownDuration", "epCooldownPulse", "epCooldownAdditional"].forEach((id) => { document.getElementById(id).value = ""; });
+  }
+  document.getElementById("epWarmupSection").hidden = epNoWarmCool;
+  document.getElementById("epCooldownSection").hidden = epNoWarmCool;
+  document.getElementById("epWarmupFields").hidden = !epWarmupOpen;
+  document.getElementById("epCooldownFields").hidden = !epCooldownOpen;
+  document.getElementById("epWarmupAdditionalRow").hidden = !epWarmupOpen;
+  document.getElementById("epCooldownAdditionalRow").hidden = !epCooldownOpen;
+  document.getElementById("epDrillsRow").hidden = isEasyOrLong || epNoWarmCool || !epWarmupOpen;
 
   const mainPulseLabel = document.getElementById("epMainPulseLabel");
   if (isSimple) {
@@ -1882,6 +1908,9 @@ function renderEditPlanBuilder() {
   } else {
     if (mainPulseLabel) mainPulseLabel.hidden = false;
   }
+  // Same as the builder: no pace box for VFS/SFS or the one-line Velo types.
+  const epPaceLabel = document.getElementById("epMainPaceLabel");
+  if (epPaceLabel) epPaceLabel.hidden = isSimple || isVelo;
 
   const mainSectionLabel = document.getElementById("epMainSectionLabel");
   if (isVelo && mainSectionLabel) {
@@ -1957,6 +1986,7 @@ function parsePlanToForm(plan) {
   document.getElementById("epMainDrills").checked = false;
   document.getElementById("epIncludeStrides").checked = false;
   document.getElementById("epStridesDetail").value = "";
+  document.getElementById("epIncludePlyo").checked = false;
   document.getElementById("epCooldownDuration").value = "";
   document.getElementById("epCooldownPulse").value = "";
   document.getElementById("epIntervalLength").value = "";
@@ -1999,6 +2029,8 @@ function parsePlanToForm(plan) {
       } else {
         document.getElementById("epIncludeDrills").checked = true;
       }
+    } else if (isPlyoLine(line)) {
+      document.getElementById("epIncludePlyo").checked = true;
     } else if (isStridesLine(line)) {
       document.getElementById("epIncludeStrides").checked = true;
       document.getElementById("epStridesDetail").value = stridesDetailOf(line);
@@ -2070,12 +2102,13 @@ function clearCustomBuilderFields() {
   };
 
   clearVarSegments(varSegmentList);
-  setChecked("includeWarmup", true);
-  setChecked("includeCooldown", true);
+  setChecked("includeWarmup", false);
+  setChecked("includeCooldown", false);
   setChecked("includeDrills", false);
   setChecked("mainDrills", false);
   setChecked("includeStrides", false);
   setVal("stridesDetail", "");
+  setChecked("includePlyo", false);
   setChecked("includeKoptreniņš", false);
   setChecked("raceNutrition", false);
   setChecked("spikes", false);
@@ -2161,6 +2194,8 @@ function loadTemplateToForm(template) {
       } else {
         hasDrills = true;
       }
+    } else if (isPlyoLine(line)) {
+      setChecked("includePlyo", true);
     } else if (isStridesLine(line)) {
       setChecked("includeStrides", true);
       setVal("stridesDetail", stridesDetailOf(line));
@@ -2649,6 +2684,10 @@ function formatDetailsForCard(details, calendarMode) {
           const { first, rest } = splitFirstFieldForTick(m[2]);
           relabeled = `${CALENDAR_SECTION_LABELS[m[1]]}: ${formatDurationTick(first, true)}${rest}`;
         }
+      }
+      // Strides / plyometrics read as add-ons: "+ Kāpinājumi", "+" in bold.
+      if (isStridesLine(line) || isPlyoLine(line)) {
+        return `<span class="task-secondary"><strong>+</strong> ${relabeled}</span>`;
       }
       return `<span class="task-secondary">${relabeled}</span>`;
     }
@@ -4221,12 +4260,14 @@ const EXERCISE_PDFS = [
   ] },
   { group: "SFS", items: [
     { title: "Lēkāšana (Stepper)", file: "pdf/sfs-lekasana-stepper.pdf", time: "~45 min" },
-    { title: "Pliometrija, lēcieni", file: "pdf/sfs-pliometrija-lecieni.pdf", time: "~25 min" },
-    { title: "Pēdas bez apaviem", file: "pdf/sfs-pedas-basam-kajam.pdf", time: "~10–15 min" },
-    { title: "Drills: dinamiskie, dziļie, seklie", file: "pdf/sfs-drills.pdf", time: "~30 min" },
     { title: "Lēcieni, seklie un dziļie", file: "pdf/sfs-lecieni-seklie-dziliie.pdf", time: "~30–50 min" },
   ] },
+  { group: "Pliometrija", items: [
+    { title: "Pēdas bez apaviem", file: "pdf/sfs-pedas-basam-kajam.pdf", time: "~10–15 min" },
+    { title: "Pliometrija, lēcieni", file: "pdf/sfs-pliometrija-lecieni.pdf", time: "~25 min" },
+  ] },
   { group: "Iesildīšanās", items: [
+    { title: "Drills: dinamiskie, dziļie, seklie", file: "pdf/sfs-drills.pdf", time: "~30 min" },
     { title: "Iesildīšanās pirms intensīviem skrējieniem", file: "pdf/iesildisanas-intensivi.pdf", time: "~30–35 min" },
   ] },
 ];
@@ -4239,56 +4280,86 @@ function exerciseMenuMinutes(time) {
   return nums.map(Number).reduce((a, b) => a + b, 0) / nums.length;
 }
 
+// The PDF list is the flyout of its own button, "Vingrojumu teksta pamācības"
+// (owner, 2026-11-29); the library list itself holds only the three flyout buttons
+// built by setupVideoSubmenus() below.
+const EXERCISE_PDF_HTML = EXERCISE_PDFS.length
+  ? EXERCISE_PDFS.map((g) => ({ ...g, items: [...g.items].sort((x, y) => exerciseMenuMinutes(x.time) - exerciseMenuMinutes(y.time)) })).map((g) =>
+      `<div class="video-menu-group">${g.group}</div>` +
+      g.items.map((i) => `<a class="menu-item-timed" href="${i.file}" target="_blank" rel="noopener"><span>${i.title}</span><span class="menu-time">${i.time || ""}</span></a>`).join("")
+    ).join("")
+  : `<span class="video-menu-empty">Instrukcijas drīzumā</span>`;
+
 setupHeaderMenu(
   document.getElementById("exerciseLibraryBtn"),
   document.getElementById("exerciseMenuList"),
-  EXERCISE_PDFS.length
-    ? EXERCISE_PDFS.map((g) => ({ ...g, items: [...g.items].sort((x, y) => exerciseMenuMinutes(x.time) - exerciseMenuMinutes(y.time)) })).map((g) =>
-        `<div class="video-menu-group">${g.group}</div>` +
-        g.items.map((i) => `<a class="menu-item-timed" href="${i.file}" target="_blank" rel="noopener"><span>${i.title}</span><span class="menu-time">${i.time || ""}</span></a>`).join("")
-      ).join("")
-    : `<span class="video-menu-empty">Instrukcijas drīzumā</span>`
+  ""
 );
 
-// "Video pamācības" lives at the end of the library list and opens a second list
-// beside it (owner's call 2026-11-15; it used to be a header button of its own).
-// Wide screens: a flyout to the right of the library list. Narrow ones have no
-// room beside it, so it opens just under its row instead.
-(function setupVideoSubmenu() {
+// The coach explaining each kind of run at his computer (not exercise videos, so
+// they get their own button, owner 2026-11-29). Titles are the YouTube ones.
+const SKRIENU_TIPU_VIDEO = [
+  { title: "Atjaunojošie treniņi", url: "https://youtu.be/KUnqKIswR-A" },
+  { title: "Vidējas intensitātes treniņi", url: "https://youtu.be/73zzSmMPmpM" },
+  { title: "Tempa treniņi", url: "https://youtu.be/txsP1h5T580" },
+  { title: "Garie treniņi", url: "https://youtu.be/RO1rxPlkfkM" },
+];
+
+// The three flyout buttons (Video pamācības, Vingrojumu teksta pamācības, Sīkāk par
+// skrējienu tipiem) are the whole library list (Video pamācības used to be at its
+// end, owner's call 2026-11-29); each
+// opens a second list beside it (owner's call 2026-11-15; it used to be a header
+// button of its own). Wide screens: a flyout to the right of the library list.
+// Narrow ones have no room beside it, so it opens just under its row instead.
+(function setupVideoSubmenus() {
   const main = document.getElementById("exerciseMenuList");
-  const sub = document.getElementById("videoSubList");
-  if (!main || !sub) return;
-  sub.innerHTML = VIDEO_TUTORIALS.length
-    ? VIDEO_TUTORIALS.map((v) => `<a href="${v.url}" target="_blank" rel="noopener">${v.title}</a>`).join("")
-    : `<span class="video-menu-empty">Video drīzumā</span>`;
+  if (!main) return;
+  const defs = [
+    { id: "videoSubList", label: "Video pamācības", items: VIDEO_TUTORIALS },
+    { id: "pdfSubList", label: "Vingrojumu teksta pamācības", html: EXERCISE_PDF_HTML },
+    { id: "typesSubList", label: "Sīkāk par skrējienu tipiem", items: SKRIENU_TIPU_VIDEO },
+  ];
+  const subs = defs
+    .map((d) => {
+      const el = document.getElementById(d.id);
+      if (!el) return null;
+      el.innerHTML = d.html
+        ? d.html
+        : d.items.length
+        ? d.items.map((v) => `<a href="${v.url}" target="_blank" rel="noopener">${v.title}</a>`).join("")
+        : `<span class="video-menu-empty">Video drīzumā</span>`;
+      return { ...d, el };
+    })
+    .filter(Boolean);
   main.insertAdjacentHTML(
-    "beforeend",
-    `<button type="button" class="video-submenu-trigger secondary-action" aria-haspopup="true" aria-expanded="false">Video pamācības ▸</button>`
+    "afterbegin",
+    subs.map((d) => `<button type="button" class="video-submenu-trigger secondary-action" data-sub="${d.id}" aria-haspopup="true" aria-expanded="false">${d.label} ▸</button>`).join("")
   );
-  const trigger = main.querySelector(".video-submenu-trigger");
-  const setSub = (open) => {
-    sub.hidden = !open;
-    trigger.setAttribute("aria-expanded", String(open));
-    if (!open) return;
-    const t = trigger.getBoundingClientRect();
-    const m = main.getBoundingClientRect();
-    const wide = window.innerWidth >= 900;
-    const left = wide ? m.right + 6 : 8;
-    const top = wide ? t.top : t.bottom + 4;
-    placeFixed(sub, left, top);
-  };
-  trigger.addEventListener("click", (e) => {
-    e.stopPropagation();
-    setSub(sub.hidden);
+  subs.forEach((d) => {
+    d.trigger = main.querySelector(`[data-sub="${d.id}"]`);
+    d.set = (open) => {
+      if (open) subs.forEach((o) => { if (o !== d) o.set(false); });
+      d.el.hidden = !open;
+      d.trigger.setAttribute("aria-expanded", String(open));
+      if (!open) return;
+      const t = d.trigger.getBoundingClientRect();
+      const m = main.getBoundingClientRect();
+      const wide = window.innerWidth >= 900;
+      placeFixed(d.el, wide ? m.right + 6 : 8, wide ? t.top : t.bottom + 4);
+    };
+    d.trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      d.set(d.el.hidden);
+    });
   });
   // Anything outside the two lists, Esc, or the library list closing shuts it.
   document.addEventListener("click", (e) => {
-    if (!sub.hidden && !sub.contains(e.target)) setSub(false);
+    subs.forEach((d) => { if (!d.el.hidden && !d.el.contains(e.target)) d.set(false); });
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") setSub(false);
+    if (e.key === "Escape") subs.forEach((d) => d.set(false));
   });
-  new MutationObserver(() => { if (main.hidden) setSub(false); }).observe(main, { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(() => { if (main.hidden) subs.forEach((d) => d.set(false)); }).observe(main, { attributes: true, attributeFilter: ["hidden"] });
 })();
 
 document.getElementById("guideBtn")?.addEventListener("click", () => {
@@ -4919,10 +4990,16 @@ document.getElementById("epVarAddSegment")?.addEventListener("click", () => {
   input?.addEventListener("change", renderSourcePicker);
 });
 includeStrides.addEventListener("change", () => { renderCustomBuilder(); renderCustomPreview(); });
+includePlyo.addEventListener("change", () => renderCustomPreview());
+[includeWarmup, includeCooldown].forEach((el) => el.addEventListener("change", () => { renderCustomBuilder(); renderCustomPreview(); }));
 stridesDetail.addEventListener("input", () => renderCustomPreview());
 customType.addEventListener("change", () => {
   const t = customType.value;
   includeDrills.checked = t === SAME_INTERVAL_TYPE || t === "Intervāli" || t === VAR_INTERVAL_TYPE || t === "Tempa skrējiens";
+  // A freshly picked type starts with warm-up / cool-down ticked or not by type.
+  includeWarmup.checked = includeCooldown.checked = warmCoolAlwaysShown(t);
+  renderCustomBuilder();
+  renderCustomPreview();
 });
 
 // Coach answers an athlete's question: one line, saved into the coach comment
@@ -5662,6 +5739,10 @@ document.getElementById("saveEditPlanBtn")?.addEventListener("click", async () =
 
 [document.getElementById("epType"), document.getElementById("epIncludeWarmup"), document.getElementById("epIncludeCooldown"), document.getElementById("epIncludeKoptreniņš")].forEach((el) => {
   el?.addEventListener("change", () => {
+    if (el === document.getElementById("epType")) {
+      const t0 = document.getElementById("epType").value;
+      document.getElementById("epIncludeWarmup").checked = document.getElementById("epIncludeCooldown").checked = warmCoolAlwaysShown(t0);
+    }
     renderEditPlanBuilder();
     if (el === document.getElementById("epType")) {
       const t = document.getElementById("epType").value;
@@ -5680,6 +5761,7 @@ document.getElementById("epIncludeWarmup")?.addEventListener("change", () => ren
 document.getElementById("epIncludeCooldown")?.addEventListener("change", () => renderEditPlanPreview());
 document.getElementById("epIncludeStrides")?.addEventListener("change", () => { renderEditPlanBuilder(); renderEditPlanPreview(); });
 document.getElementById("epStridesDetail")?.addEventListener("input", () => renderEditPlanPreview());
+document.getElementById("epIncludePlyo")?.addEventListener("change", () => renderEditPlanPreview());
 
 async function insertTrainingToDay(dateStr, training, tod = "") {
   try {
@@ -6325,6 +6407,40 @@ function logDialogFillIntervals(sectionEl, intervals, reps) {
     fillExtras(host, last);
   });
 }
+// A training the coach gave no length/pulse/pace for has no "Pamatdaļa:" line, so
+// the loops below build no row for it and the athlete had nowhere to write how
+// long they trained (2026-11-29). When a plan ends up with no row at all, this
+// supplies the main-part row with the same boxes the normal rows carry.
+// Same section name and classes as a real row, so saving, reopening and the
+// card all treat it like one the coach had filled in; there is just no target
+// line above it.
+function countLogRows(html) {
+  return (html.match(/data-log-section="/g) || []).length;
+}
+function logFallbackMainRowHtml(plan) {
+  const st = (plan.title || "").replace(/\s*Koptreniņš\s*$/, "").trim();
+  const cardio = isCardioLineType(plan.title);
+  const section = cardio ? plan.title : "Pamatdaļa";
+  // The VFS / SFS group sessions always run an hour (owner, 2026-11-29), so a
+  // "Koptreniņš" with no written length starts at 1h; the athlete can change it.
+  const groupSession = /Koptreniņš\s*$/.test(plan.title || "") && (st === "VFS" || st === "SFS");
+  const duration = `<label>Garums/ilgums <input class="log-actual-duration"${groupSession ? ' value="1h"' : ""} /></label>`;
+  const pulse = `<label>Vidējais/diapazona pulss <input class="log-actual-pulse" /></label>`;
+  const pace = `<label>Vidējais/diapazona temps <input class="log-actual-pace" /></label>`;
+  let fields, grid = "field-grid";
+  if (st === "VFS" || st === "SFS") {
+    fields = duration;
+  } else if (cardio) {
+    fields = duration + pulse;
+  } else {
+    fields = duration + pulse + pace;
+    grid += " field-grid-3";
+  }
+  return `<div class="log-section-row" data-log-section="${section}">
+        <div class="${grid}">${fields}</div>
+      </div>`;
+}
+
 function openPlanLogDialog(planId) {
   const plan = plans.find((p) => p.id === planId);
   if (!plan) return;
@@ -6340,6 +6456,7 @@ function openPlanLogDialog(planId) {
   }
   html += `<div class="log-plan-block"><h3>${displayTitle(plan.title)}</h3>`;
   const lines = (plan.details || "").split("\n");
+  const rowsBefore = countLogRows(html);
   lines.forEach((line) => {
     if (!line.trim()) return;
     // The athlete isn't asked to log actual warmup/cooldown numbers, a Drill
@@ -6349,7 +6466,7 @@ function openPlanLogDialog(planId) {
     // anything unusual goes in the free-text comment below instead. No row
     // is built for these lines at all.
     if (line.startsWith("Iesildīšanās:") || line.startsWith("Atsildīšanās:") || line === "Drill"
-      || isStridesLine(line) || isRaceNutritionLine(line) || isFootwearDetailLine(line)) return;
+      || isStridesLine(line) || isPlyoLine(line) || isRaceNutritionLine(line) || isFootwearDetailLine(line)) return;
     if (isVarIntervalLine(line)) {
       const result = parseSegmentsFromVarLine(line);
       // No section-wide `.log-target` here (unlike the other branches below) -
@@ -6445,6 +6562,7 @@ function openPlanLogDialog(planId) {
     }
     }
   });
+  if (countLogRows(html) === rowsBefore) html += logFallbackMainRowHtml(plan);
   html += `</div>`;
 
   html += `<div class="dlg-card log-extra-card">`;
@@ -6501,12 +6619,13 @@ function openLogDialog(dateStr) {
   dayPlans.forEach((plan) => {
     html += `<div class="log-plan-block"><h3>${displayTitle(plan.title)}</h3>`;
     const lines = (plan.details || "").split("\n");
+    const rowsBefore = countLogRows(html);
     lines.forEach((line) => {
       if (!line.trim()) return;
       // Same as openPlanLogDialog: no warmup/cooldown/Drill/footwear/race-nutrition
       // execution row at all.
       if (line.startsWith("Iesildīšanās:") || line.startsWith("Atsildīšanās:") || line === "Drill"
-        || isStridesLine(line) || isRaceNutritionLine(line) || isFootwearDetailLine(line)) return;
+        || isStridesLine(line) || isPlyoLine(line) || isRaceNutritionLine(line) || isFootwearDetailLine(line)) return;
       if (isVarIntervalLine(line)) {
         const result = parseSegmentsFromVarLine(line);
         // No section-wide `.log-target` here - see openPlanLogDialog.
@@ -6590,6 +6709,7 @@ function openLogDialog(dateStr) {
       }
       }
     });
+    if (countLogRows(html) === rowsBefore) html += logFallbackMainRowHtml(plan);
     html += `</div>`;
   });
 
