@@ -144,9 +144,9 @@ function renderProfile() {
       <label class="profile-link-archive">${urlRow("editSpreadsheetUrl", "Kalendāra arhīvs", "spreadsheet", profile.spreadsheet_url, "https://cloud.gmelius.com/public/logos/google/Google_Sheets_Logo_512px.png", "https://docs.google.com/spreadsheets/...", "Treniņu plāna arhīvs")}</label>
       <label class="profile-link-extra">${urlRow("editGarminUrl", "Garmin", "garmin", profile.garmin_url, "https://pngimg.com/uploads/garmin/garmin_PNG5.png", "https://connect.garmin.com/...")}</label>
       <label class="profile-link-extra">${urlRow("editStravaUrl", "Strava", "strava", profile.strava_url, "https://upload.wikimedia.org/wikipedia/commons/c/cb/Strava_Logo.svg", "https://strava.com/...")}</label>
-      <label class="profile-link-extra">${urlRow("editLvsUrl", "LVS", "lvs", profile.lvs_url, "images/links/lvs.png", "https://athletics.lv/...")}</label>
-      <label class="profile-link-extra">${urlRow("editSportlatUrl", "Sportlat", "sportlat", profile.sportlat_url, "images/links/sportlat.png", "https://www.sportlat.lv/...")}</label>
-      <label class="profile-link-extra">${urlRow("editSkriesimUrl", "Skriesim.lv", "skriesim", profile.skriesim_url, "images/links/skriesim.png", "https://skriesim.lv/...")}</label>
+      <label class="profile-link-extra">${urlRow("editLvsUrl", "LVS", "lvs", profile.lvs_url, "images/links/lvs.png?v=2", "https://athletics.lv/...")}</label>
+      <label class="profile-link-extra">${urlRow("editSportlatUrl", "Sportlat", "sportlat", profile.sportlat_url, "images/links/sportlat.png?v=2", "https://www.sportlat.lv/...")}</label>
+      <label class="profile-link-extra">${urlRow("editSkriesimUrl", "Skriesim.lv", "skriesim", profile.skriesim_url, "images/links/skriesim.png?v=2", "https://skriesim.lv/...")}</label>
     </section>
   `;
   ["editGarminUrl", "editStravaUrl", "editSpreadsheetUrl", "editLvsUrl", "editSportlatUrl", "editSkriesimUrl"].forEach(id => {

@@ -47,7 +47,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=1022" />
+    <link rel="stylesheet" href="styles.css?v=1033" />
   </head>
   <body>
     <div id="authView">
@@ -220,7 +220,7 @@
             <div class="panel-header">
               <div class="panel-header-text">
                 <h2>Ierobežojumi</h2>
-                <span class="panel-subtitle">Diena/periods, kad personīgu iemeslu dēļ treniņus nevarēs veikt</span>
+                <span class="panel-subtitle">Diena/periods, kad treniņus nevarēs veikt, un darba maiņas</span>
               </div>
               <button class="collapse-toggle" type="button" aria-label="Rādīt ierobežojumus">▶</button>
             </div>
@@ -238,10 +238,10 @@
           <section class="panel collapsible collapsed" id="paceHrPanel">
             <div class="panel-header">
               <div class="panel-header-text">
-                <h2>Temps pret sirdritmu</h2>
+                <h2>Temps pret sirdsritmu</h2>
                 <span class="panel-subtitle">Temps kādā sportists visbiežāk skrien noteiktā sirdsritmā</span>
               </div>
-              <button class="collapse-toggle" type="button" aria-label="Rādīt temps pret sirdritmu">▶</button>
+              <button class="collapse-toggle" type="button" aria-label="Rādīt temps pret sirdsritmu">▶</button>
             </div>
             <div class="panel-body" id="paceHrBody"></div>
           </section>
@@ -554,7 +554,11 @@
               <!-- Coach only, shown by render(). It rides in the gap in this row so
                    the name of the athlete being planned is next to the week being
                    planned, instead of a line of its own further up the page. -->
-              <div id="activeAthleteName"></div>
+              <div id="athleteStepper" class="athlete-stepper" hidden>
+                <button type="button" class="secondary-action" data-athlete-step="-1" aria-label="Iepriekšējais sportists" title="Iepriekšējais sportists">‹</button>
+                <div id="activeAthleteName"></div>
+                <button type="button" class="secondary-action" data-athlete-step="1" aria-label="Nākamais sportists" title="Nākamais sportists">›</button>
+              </div>
               <span class="week-nav-divider" id="copyWeekDivider" aria-hidden="true"></span>
               <button id="clearWeekBtn" class="secondary-action" type="button" hidden>Nodzēst plānu</button>
               <div class="copy-week-dropdown" id="copyWeekDropdown">
@@ -1127,7 +1131,7 @@
     <div id="loadingOverlay" class="loading-overlay" hidden><div class="loading-spinner"></div></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="db.js?v=19" defer></script>
+    <script src="db.js?v=20" defer></script>
     <script src="auth.js?v=7" defer></script>
     <!-- Before the panels: it converts every date field the moment one appears. -->
     <script src="date-picker.js?v=5" defer></script>
@@ -1137,9 +1141,9 @@
     <script src="panels/year-filter.js?v=20" defer></script>
     <script src="panels/health-journal.js?v=20" defer></script>
     <script src="panels/lab-tests.js?v=20" defer></script>
-    <script src="panels/restrictions.js?v=14" defer></script>
+    <script src="panels/restrictions.js?v=17" defer></script>
     <script src="panels/races.js?v=30" defer></script>
-    <script src="panels/profile.js?v=10" defer></script>
+    <script src="panels/profile.js?v=11" defer></script>
     <script src="panels/calendar-link.js?v=4" defer></script>
     <script src="panels/stats.js?v=22" defer></script>
     <script src="panels/interval-history.js?v=12" defer></script>
@@ -1150,6 +1154,6 @@
     <script src="panels/ruffier-test.js?v=20" defer></script>
     <script src="panels/lactate-test.js?v=20" defer></script>
     <script src="panels/self-log.js?v=16" defer></script>
-    <script src="app.js?v=253" defer></script>
+    <script src="app.js?v=259" defer></script>
   </body>
 </html>

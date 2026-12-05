@@ -669,10 +669,14 @@ async function getMonthlyTrend(athleteId, numMonths, anchorDate) {
 // real existing row(s) to remove instead of trusting a possibly-outdated
 // local copy - see CLAUDE.md on the month-view duplicate-log-entry bug.
 async function getLogEntriesByPlanId(planId) {
-  const { data } = await supabase
+  // The whole row, not just the id: saveLogBtn reads log_data to carry the
+  // coach's note over and to know a question was already asked. A failed read
+  // throws, so it is never mistaken for "nothing logged yet".
+  const { data, error } = await supabase
     .from("log_entries")
-    .select("id")
+    .select("*")
     .eq("plan_id", planId);
+  if (error) throw error;
   return data || [];
 }
 

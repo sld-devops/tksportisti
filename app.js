@@ -1235,6 +1235,7 @@ async function initApp() {
     }
 
     await loadAllData();
+    if (activeRole === "athlete") scrollToToday();
     // The three name badges are cross-athlete, so they must not wait for an
     // athlete to be selected — loadNonTemplateData (which also refreshes them)
     // returns immediately while the dropdown still says "Izvēlies sportistu...".
@@ -1250,6 +1251,17 @@ async function initApp() {
   } catch (e) {
     console.error("initApp error:", e);
   }
+}
+
+// Athlete on a phone: once, right after opening the portal, bring today's day
+// into view (it sits under the header, week controls and comments otherwise).
+// Only here, never on a later redraw, so the page does not jump while reading.
+function scrollToToday() {
+  if (window.innerWidth > 1040) return;
+  // A short wait, so the week just drawn has its final height.
+  setTimeout(() => {
+    document.querySelector("#calendarGrid .day-column.today")?.scrollIntoView({ block: "start", inline: "start" });
+  }, 150);
 }
 
 window.initApp = initApp;
@@ -2605,7 +2617,8 @@ function extractLogMainPartHtml(logData, paceBoundsMap, plannedIntervalCount, pl
     const { done, doneReps } = zipDoneIntervals(main.intervals, main.reps);
     return buildIntervalDisplayHtml(done, paceBoundsMap, main.section, plannedIntervalCount, planDetails, doneReps);
   }
-  const rawPulse = main.pulse ? main.pulse + (main.pulse.includes("vid.") ? "" : "vid.") : "";
+  // The pulse is shown exactly as the athlete typed it (no "vid." added, owner 2026-11-29).
+  const rawPulse = main.pulse || "";
   const bounds = paceBoundsMap?.[main.section];
   const paceHtml = main.pace ? colorPaceValue(main.pace, bounds) : "";
   return [main.duration, rawPulse, paceHtml].filter(Boolean).join("; ");
@@ -2767,13 +2780,10 @@ function renderLogEntryLines(data, paceBoundsMap, plannedIntervalCount, planDeta
       const dur = (stripLabel && CALENDAR_SECTION_LABELS[entry.section])
         ? formatDurationTick(entry.duration || "", true)
         : (entry.duration || "");
-      const rawPulse = entry.pulse ? entry.pulse + (entry.pulse.includes("vid.") ? "" : "vid.") : "";
       const bounds = paceBoundsMap?.[entry.section];
       const paceHtml = entry.pace ? colorPaceValue(entry.pace, bounds) : "";
-      let pulseHtml = "";
-      if (rawPulse) {
-        pulseHtml = "; " + entry.pulse + "vid.";
-      }
+      // Shown exactly as typed - no "vid." added (owner, 2026-11-29).
+      const pulseHtml = entry.pulse ? "; " + entry.pulse : "";
       const valueHtml = `${dur}${pulseHtml}${paceHtml ? "; " + paceHtml : ""}`;
       line += isMainSection ? `<strong${mainCls}>${label}${valueHtml}</strong>` : `${label}${valueHtml}`;
     }
@@ -2875,7 +2885,7 @@ function renderPlanCard(plan) {
   const paceBoundsMap = buildPaceBoundsMap(plan.details);
   const plannedIntervalCount = getPlannedIntervalCount(plan.details);
   const feelingBadge = planLog?.feeling || planLog?.feeling_tags ? feelingBadgeHtml(planLog.feeling, planLog.feeling_tags) : "";
-  const planLogNotes = planLog?.notes ? `<div class="log-notes">${planLog.notes}</div>` : "";
+  const planLogNotes = planLog?.notes ? `<div class="log-notes">${escapeHtml(planLog.notes)}</div>` : "";
 
   if (isCoach) {
     const isCopied = copiedItem?.kind === "plan" && copiedItem.planId === plan.id;
@@ -2890,7 +2900,7 @@ function renderPlanCard(plan) {
         ${notCompleted ? '<span class="not-completed-icon-abs">!</span>' : ""}
         <div class="task-card"><h3>${displayTitle(plan.title)}</h3>${movedBadge}${hasPamatdala ? formatDetailsForCard(plan.details, "week").replace(/\n/g, "<br>") : ""}<textarea class="inline-comment" rows="1" data-comment-plan="${plan.id}" data-comment-type="coach" placeholder="Trenera komentārs...">${plainComment(plan.coach_comment) || ""}</textarea></div>
         ${logBlock}
-        ${notCompleted ? `<div class="not-completed-badge"><span class="not-completed-icon">!</span> Sportists atzīmēja kā neizpildītu</div>${plan.athlete_comment ? `<div class="log-notes not-completed-comment">${plan.athlete_comment}</div>` : ""}` : ""}
+        ${notCompleted ? `<div class="not-completed-badge"><span class="not-completed-icon">!</span> Sportists atzīmēja kā neizpildītu</div>${plan.athlete_comment ? `<div class="log-notes not-completed-comment">${escapeHtml(plan.athlete_comment)}</div>` : ""}` : ""}
         <div class="card-actions"><button class="icon-action-btn" data-edit-plan="${plan.id}" type="button" title="Rediģēt">✏️</button><button class="icon-action-btn is-delete" data-delete-plan="${plan.id}" type="button" title="Dzēst">✕</button><button class="icon-action-btn copy-btn${isCopied ? " is-active" : ""}" data-copy-plan="${plan.id}" type="button" title="${isCopied ? "Beigt kopēšanu" : "Kopēt uz citu dienu"}" aria-label="${isCopied ? "Beigt kopēšanu" : "Kopēt uz citu dienu"}" aria-pressed="${isCopied}">${COPY_ICON_SVG}</button></div>
       </article>
     `;
@@ -2910,7 +2920,7 @@ function renderPlanCard(plan) {
       <div class="task-card"><h3>${displayTitle(plan.title)}</h3>${movedBadge}${hasPamatdala ? formatDetailsForCard(plan.details, "week").replace(/\n/g, "<br>") : ""}${plainComment(plan.coach_comment) ? `<div class="log-notes">${escapeHtml(plainComment(plan.coach_comment))}</div>` : ""}</div>
       ${logBlock}
       ${!planLog || notCompleted ? `<label class="checkbox-row not-completed-row"><input type="checkbox" data-cb-plan="${plan.id}" ${notCompleted ? "checked" : ""} /> Neizpildīts treniņš</label>` : ""}
-      ${notCompleted ? `<div class="comment-label">Kas noticis?</div><textarea class="inline-comment not-completed-comment" data-comment-plan="${plan.id}" data-comment-type="athlete">${plan.athlete_comment || ""}</textarea>` : ""}
+      ${notCompleted ? `<div class="comment-label">Kas noticis?</div><textarea class="inline-comment not-completed-comment" data-comment-plan="${plan.id}" data-comment-type="athlete">${escapeHtml(plan.athlete_comment || "")}</textarea>` : ""}
       ${planLog ? `<div class="card-actions">${logActions}</div>` : ""}
     </article>
   `;
@@ -2928,7 +2938,7 @@ function renderLogCard(log, dayCommentTaken) {
   const plannedIntervalCount = getPlannedIntervalCount(plan?.details);
   const items = data.length ? renderLogEntryLines(data, paceBoundsMap, plannedIntervalCount, plan?.details, false, "week") : "";
   const feelingBadge = log?.feeling || log?.feeling_tags ? feelingBadgeHtml(log.feeling, log.feeling_tags) : "";
-  const logNotes = log?.notes ? `<div class="log-notes">${log.notes}</div>` : "";
+  const logNotes = log?.notes ? `<div class="log-notes">${escapeHtml(log.notes)}</div>` : "";
   const athleteIsOwner = (activeRole === "athlete") && currentUser.id === getSelectedAthleteId();
   const logActions = athleteIsOwner ? `<div class="log-actions"><button class="edit-log-btn icon-action-btn" data-log-day="${log.date}" type="button" title="Rediģēt">✏️</button><button class="log-delete-btn icon-action-btn is-delete" data-delete-log="${log.id}" type="button" title="Dzēst">✕</button></div>` : "";
   return `<div class="session-card log-card">${items}${feelingBadge}${logNotes}${questionBlockHtml(log)}${athleteIsOwner ? `<div class="card-actions">${logActions}</div>` : ""}</div>`;
@@ -2957,7 +2967,7 @@ const dayOpenOverride = new Map();
 //           yet; any upcoming planned training (the athlete reads those); a
 //           race still waiting for its result; a day whose own-record form is open
 //   fold  - done days, rest days, restrictions, empty days, finished races
-// A folded day still shows its "Pierakstīt izpildīto" button (CSS), so writing
+// A folded day still shows its "Treniņš ārpus plāna" button (CSS), so writing
 // down an unplanned run is not one tap further away either.
 function dayCollapseState(d) {
   const none = { collapsible: false, collapsed: false, summaryHtml: "" };
@@ -2983,7 +2993,7 @@ function dayCollapseState(d) {
   if (!d.dayPlans.length && !d.dayRaces.length && !d.daySelfLogs.length) {
     const first = d.dayRestrictionsList && d.dayRestrictionsList[0];
     if (d.fullyRestricted) parts.push("🚫 " + escapeHtml(d.dayRestrictionReason || ""));
-    else if (first) parts.push((isShiftRestriction(first) ? "💼 " : "🚫 ") + escapeHtml(first.reason || ""));
+    else if (first) parts.push((isShiftRestriction(first) ? "💼 " : "🚫 ") + escapeHtml(restrictionLabel(first)));
     else if (d.dayNote?.is_rest_day) parts.push("🌴 Brīvdiena");
     else parts.push("Nav plāna");
   }
@@ -3022,7 +3032,7 @@ function renderCalendar() {
       // the restriction shows at all.
       const restrictionAlreadyShown = !dayPlans.length && !dayRaces.length && fullyRestricted;
       const restrictionNoteHtml = dayRestrictionsList.length && !restrictionAlreadyShown
-        ? `<div class="day-restriction-text">${dayRestrictionsList.map(r => `<div class="restriction-note-line${isShiftRestriction(r) ? " is-shift" : ""}"><span>${isShiftRestriction(r) ? "💼" : "🚫"}</span>${r.time_of_day ? `<span class="tod-badge restriction-tod-badge tod-${r.time_of_day}">${todLabel(r.time_of_day)}</span>` : ""}<span>${escapeHtml(r.reason)}</span></div>`).join("")}</div>`
+        ? `<div class="day-restriction-text">${dayRestrictionsList.map(r => `<div class="restriction-note-line${isShiftRestriction(r) ? " is-shift" : ""}"><span>${isShiftRestriction(r) ? "💼" : "🚫"}</span>${r.time_of_day ? `<span class="tod-badge restriction-tod-badge tod-${r.time_of_day}">${todLabel(r.time_of_day)}</span>` : ""}<span>${escapeHtml(restrictionLabel(r))}</span></div>`).join("")}</div>`
         : "";
       // The athlete's own record of an unplanned training (panels/self-log.js).
       // While one is being edited its card is hidden, because the inline form
@@ -3131,7 +3141,7 @@ function renderCalendar() {
           ${selfLogFormOpen
             ? renderSelfLogForm(dateStr)
             : showSelfLogAdd
-              ? `<button class="add-day-button self-log-add-btn" data-self-log-add="${dateStr}" type="button">📝 Pierakstīt izpildīto</button>`
+              ? `<button class="add-day-button self-log-add-btn" data-self-log-add="${dateStr}" type="button">+ Treniņš ārpus plāna</button>`
               : ""}
           ${dayHealth ? `<div class="day-health-text">⚕ ${escapeHtml(dayHealth.description)}</div>` : ""}
           ${restrictionNoteHtml}
@@ -3348,10 +3358,10 @@ function renderWeekNumbers() {
     <p class="ws-caption">Šīs nedēļas (${weekRangeShort(currentWeekStart)}) paveiktais</p>
     <div class="ws-fields">
       <label>Kilometrāža <input id="wsRunKm" type="number" step="0.1" value="${runKm}" ${isAthleteView ? "" : "disabled"} /></label>
-      <label>Kopējais laiks visos treniņos (h) <input id="wsRunMin" class="ws-time" type="text" value="${runMin}" ${isAthleteView ? "" : "disabled"} ${isAthleteView ? 'placeholder="piem. 10h45m"' : ""} /></label>
-      <label>VFS/SFS (h) <input id="wsVfsSfs" class="ws-time" type="text" value="${vfsSfs}" ${isAthleteView ? "" : "disabled"} ${isAthleteView ? 'placeholder="piem. 1h30m"' : ""} /></label>
-      <label>Velo (h) <input id="wsVelo" class="ws-time" type="text" value="${velo}" ${isAthleteView ? "" : "disabled"} ${isAthleteView ? 'placeholder="piem. 0h45m"' : ""} /></label>
-      <label>Eliptiskais (h) <input id="wsElipt" class="ws-time" type="text" value="${elipt}" ${isAthleteView ? "" : "disabled"} ${isAthleteView ? 'placeholder="piem. 0h45m"' : ""} /></label>
+      <label>Kopējais laiks visos treniņos (h) <input id="wsRunMin" class="ws-time" type="text" value="${runMin}" ${isAthleteView ? "" : "disabled"} ${isAthleteView ? 'placeholder="10h45m"' : ""} /></label>
+      <label>VFS/SFS (h) <input id="wsVfsSfs" class="ws-time" type="text" value="${vfsSfs}" ${isAthleteView ? "" : "disabled"} ${isAthleteView ? 'placeholder="1h30m"' : ""} /></label>
+      <label>Velo (h) <input id="wsVelo" class="ws-time" type="text" value="${velo}" ${isAthleteView ? "" : "disabled"} ${isAthleteView ? 'placeholder="0h45m"' : ""} /></label>
+      <label>Eliptiskais (h) <input id="wsElipt" class="ws-time" type="text" value="${elipt}" ${isAthleteView ? "" : "disabled"} ${isAthleteView ? 'placeholder="0h45m"' : ""} /></label>
     </div>
   `;
 
@@ -3405,9 +3415,14 @@ function renderWeekComments() {
   if (reviewedWrap && reviewedHome && reviewedWrap.parentElement !== reviewedHome) reviewedHome.appendChild(reviewedWrap);
 
   const feelingBadge = weekFeelingAverageBadgeHtml();
+  // The athlete is not shown an empty, unusable coach box (owner, 2026-12-05).
+  // It stays when the coach wrote something or ticked "Nedēļa apskatīta". Hidden,
+  // not left out: saving reads the two coach textareas by id.
+  const reviewed = weeklyReviews.some((r) => r.week_start === formatDateISO(currentWeekStart));
+  const hideCoachBox = activeRole !== "coach" && !coachBefore.trim() && !coachAfter.trim() && !reviewed;
   box.innerHTML = `
     <div class="ws-comments">
-      <div class="ws-coach-field">
+      <div class="ws-coach-field"${hideCoachBox ? " hidden" : ""}>
         <span class="ws-comment-head">Trenera komentārs par aizvadīto/gaidāmo nedēļu</span>
         <div class="ws-coach-parts">
           <textarea id="wsCoachComment" rows="1" placeholder="Pirms nedēļas: ko vēlos sasniegt" ${coachOff}>${coachBefore}</textarea>
@@ -3417,7 +3432,7 @@ function renderWeekComments() {
       <label>
         <span class="ws-comment-head">Sportista komentārs par aizvadīto/gaidāmo nedēļu</span>
         <div class="ws-athlete-box${feelingBadge ? " has-feeling" : ""}">
-          <textarea id="wsAthleteComment" rows="1" ${isAthleteView ? "" : "disabled"}>${athleteComment}</textarea>
+          <textarea id="wsAthleteComment" rows="1" ${isAthleteView ? "" : "disabled"}>${escapeHtml(athleteComment)}</textarea>
           ${feelingBadge}
         </div>
       </label>
@@ -3617,7 +3632,7 @@ function renderMonthViewInline() {
       // each restriction gets a plain "Vakars: iemesls" line instead, joined so
       // a multi-restriction day still reads as one truncatable/expandable note
       // (see .month-restriction-text's ellipsis + click-to-expand below).
-      const restrictionText = dayRestrictionsList.map(r => `${r.time_of_day ? `${todLabel(r.time_of_day)}: ` : ""}${r.reason}`).join(" · ");
+      const restrictionText = dayRestrictionsList.map(r => `${r.time_of_day ? `${todLabel(r.time_of_day)}: ` : ""}${restrictionLabel(r)}`).join(" · ");
       const cellWeekStart = getWeekStartFromStr(dateStr);
       const cellBlockType = weekBlockTypes.find(b => b.week_start === cellWeekStart)?.block_type || "";
 
@@ -3646,7 +3661,7 @@ function renderMonthViewInline() {
         const plannedIntervalCount = getPlannedIntervalCount(plan?.details);
         const logData = l.log_data || [];
         const feelingBadge = l.feeling || l.feeling_tags ? feelingBadgeHtml(l.feeling, l.feeling_tags) : "";
-        const logNotes = l.notes ? `<div class="log-notes">${l.notes}</div>` : "";
+        const logNotes = l.notes ? `<div class="log-notes">${escapeHtml(l.notes)}</div>` : "";
 
         // The athlete's own record of an unplanned training has no plan to take
         // a title from — it carries its own (panels/self-log.js). Without this
@@ -3776,6 +3791,7 @@ function render() {
   } else {
     activeAthleteEl.style.display = "none";
   }
+  renderAthleteStepper();
 
   const hasAthletes = athletes.length > 0;
   athleteSelectorPanel.hidden = activeRole !== "coach" || !hasAthletes;
@@ -3919,6 +3935,27 @@ athleteSelect.addEventListener("change", async () => {
   await loadAllData();
   if (gen !== loadGen) return;
   render();
+});
+
+// Arrows either side of the name tag in the week row (coach): one tap to the
+// previous / next athlete, in the dropdown's own order. The tag itself is filled
+// by render(), just before this is called.
+function renderAthleteStepper() {
+  const bar = document.getElementById("athleteStepper");
+  if (!bar) return;
+  bar.hidden = !(activeRole === "coach" && athletes.some((a) => a.id === athleteSelect.value));
+}
+
+document.getElementById("athleteStepper")?.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-athlete-step]");
+  if (!btn) return;
+  const ids = [...document.querySelectorAll("#dropdownList .athlete-row")].map((r) => r.dataset.athleteId);
+  const at = ids.indexOf(athleteSelect.value);
+  if (at < 0 || ids.length < 2) return;
+  // Wraps round at both ends.
+  athleteSelect.value = ids[(at + Number(btn.dataset.athleteStep) + ids.length) % ids.length];
+  renderAthleteDropdown();
+  athleteSelect.dispatchEvent(new Event("change"));
 });
 
 document.getElementById("dropdownTrigger").addEventListener("click", (e) => {
@@ -5247,6 +5284,7 @@ calendarGrid.addEventListener("click", async (event) => {
   }
 
   if (deleteRaceBtn) {
+    if (!confirm("Dzēst šīs sacensības?")) return;
     const raceId = deleteRaceBtn.dataset.race || deleteRaceBtn.dataset.deleteRaceBtn;
     try {
       await deleteRace(raceId);
@@ -6099,6 +6137,11 @@ saveLogBtn.addEventListener("click", async () => {
   const planTitle = planTitleEl ? planTitleEl.textContent : "";
   const activityType = getActivityType(planTitle);
 
+  // One save at a time: since the new row is written before the old one goes, a
+  // double tap would otherwise leave two rows behind.
+  if (saveLogBtn.disabled) return;
+  saveLogBtn.disabled = true;
+
   let wasAsked = false;
   try {
     const entries = [];
@@ -6153,7 +6196,8 @@ saveLogBtn.addEventListener("click", async () => {
       const existing = await getLogEntriesByPlanId(logDialogPlanId);
       wasAsked = existing.some(loggedQuestion);
       const keptCoachNote = existing.flatMap((e) => (e.log_data || []).filter((x) => x && x.section === "_coach")).slice(0, 1);
-      for (const e of existing) await deleteLogEntry(e.id);
+      // New row first, old ones only once it is safely stored (as in
+      // panels/self-log.js) - a refused save must not cost the earlier record.
       await insertLogEntry({
         athlete_id: athleteId,
         date: logDialogDate,
@@ -6166,6 +6210,7 @@ saveLogBtn.addEventListener("click", async () => {
         duration_min: durationMin,
         distance_km: runningKm,
       });
+      for (const e of existing) await deleteLogEntry(e.id);
       const p = plans.find(p => p.id === logDialogPlanId);
       // Recording an execution means the training was done: take back an earlier
       // "Neizpildīts treniņš" tick, or the card would stay marked as not done.
@@ -6189,9 +6234,6 @@ saveLogBtn.addEventListener("click", async () => {
       // as well. Only its own kind is replaced.
       const existing = logEntries.filter((l) => l.date === logDialogDate && !l.plan_id && !isSelfLog(l));
       wasAsked = existing.some(loggedQuestion);
-      for (const e of existing) {
-        await deleteLogEntry(e.id);
-      }
       await insertLogEntry({
         athlete_id: athleteId,
         date: logDialogDate,
@@ -6203,15 +6245,23 @@ saveLogBtn.addEventListener("click", async () => {
         duration_min: durationMin,
         distance_km: runningKm,
       });
+      for (const e of existing) {
+        await deleteLogEntry(e.id);
+      }
     }
     if (asksQuestion && !wasAsked) {
       const planTitleForMail = plans.find((p) => p.id === logDialogPlanId)?.title || "treniņš";
       notifyCoachOfQuestion(athleteId, logDialogDate, planTitleForMail, notes);
     }
     logDialog.close();
-    await loadNonTemplateData();
+    // Saved by now: a failed redraw must not be reported as a failed save.
+    await loadNonTemplateData().catch((e) => console.error(e));
   } catch (e) {
+    // The dialog stays open with everything typed, so it can simply be retried.
     console.error(e);
+    alert("Saglabāšana neizdevās. Pārbaudi internetu un mēģini vēlreiz - ierakstītais paliek logā.");
+  } finally {
+    saveLogBtn.disabled = false;
   }
 });
 
@@ -6441,9 +6491,32 @@ function logFallbackMainRowHtml(plan) {
       </div>`;
 }
 
+// Both dialogs are <form method="dialog"> whose only submit button is "Atcelt",
+// so Enter (or a phone keyboard's "Go") in any box closed them and threw the
+// typing away. Enter now does nothing there.
+["logDialog", "editPlanDialog"].forEach((id) => {
+  document.getElementById(id)?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault();
+  });
+});
+
+// The log dialog also asks before "Atcelt" / Esc discards something typed or
+// ticked. Filling it from a saved record fires no events, so merely looking at
+// one and closing it asks nothing.
+let logDialogDirty = false;
+["input", "change"].forEach((type) => logDialog.addEventListener(type, () => { logDialogDirty = true; }));
+const keepLogTyping = () => logDialogDirty && !confirm("Aizvērt bez saglabāšanas? Ierakstītais pazudīs.");
+logDialog.querySelector('button[value="cancel"]').addEventListener("click", (e) => {
+  if (keepLogTyping()) e.preventDefault();
+});
+logDialog.addEventListener("cancel", (e) => {
+  if (keepLogTyping()) e.preventDefault();
+});
+
 function openPlanLogDialog(planId) {
   const plan = plans.find((p) => p.id === planId);
   if (!plan) return;
+  logDialogDirty = false;
   logDialogDate = plan.date;
   logDialogPlanId = plan.id;
   const existingLog = logEntries.find((l) => l.plan_id === plan.id);
@@ -6605,6 +6678,7 @@ function openPlanLogDialog(planId) {
 }
 
 function openLogDialog(dateStr) {
+  logDialogDirty = false;
   logDialogDate = dateStr;
   logDialogPlanId = null;
   const existingLog = logEntries.find((l) => l.date === dateStr && !l.plan_id);

@@ -141,6 +141,7 @@
           <li><b>!</b>: sportists ir atzīmējis treniņu kā neizpildītu un tu to vēl neesi atvēris. Kad atver viņa kalendāru, zīme pazūd.</li>
           <li><b>📒</b>: ir jauns dienasgrāmatas ieraksts, ko tu vēl neesi izlasījis.</li>
           <li><b>❓</b>: sportists ir uzdevis jautājumu, uz kuru vēl nav atbildes (skatīt T6).</li>
+          <li><b>‹ Vārds ›</b> blakus nedēļas pogām: redzams, kuru sportistu plāno. Bultiņas pārslēdz uz iepriekšējo vai nākamo sportistu saraksta secībā.</li>
           <li><b>Četri kvadrāti</b>: šī nedēļa un nākamās trīs. Krusts nozīmē, ka visas septiņas dienas ir nosegtas (ar plānu, brīvdienu, sacensībām, ierobežojumu vai sportista paša ierakstu). Rāmja krāsa rāda nedēļas veidu: oranžs ir Slodze, zils Sacensības, zelta Atpūta. Sarkans rāmis ir nedēļa bez veida, kas vēl nav nosegta. <b>Zaļš krusts</b> nozīmē, ka sportists ir aizpildījis šo nedēļu: katram treniņam ir izpildes ieraksts vai atzīme “Neizpildīts treniņš”. Rāmis un fons paliek nedēļas veida krāsā. Poga <span class="btn">↻</span> atsvaidzina šīs zīmes.</li>
         </ul>
       </section>
@@ -482,7 +483,7 @@
         <h2>10. Savs ieraksts, ja plāna nav</h2>
         <p>Vari pats pierakstīt, ko izdarīji, arī tad, ja šajā dienā plāna nav.</p>
         <ol>
-          <li>Dienas kolonnā spied <span class="btn">📝 Pierakstīt izpildīto</span>.</li>
+          <li>Dienas kolonnā spied <span class="btn">+ Treniņš ārpus plāna</span>.</li>
           <li>Izvēlies <b>treniņa veidu</b> un <b>dienas laiku</b> (rīts, pusdiena, vakars).</li>
           <li>Lodziņā <b>Izpildītais</b> uzraksti, ko darīji, piemēram: <i>15min iesildīšanās; 10km, 4:45/km; 10min atsildīšanās</i>.</li>
           <li>Izvēlies pašsajūtu, ja gribi, pievieno komentāru un saglabā.</li>
@@ -570,7 +571,7 @@
         <h2>13. Ierobežojumi: slimība, traumas un darba maiņas</h2>
         <p>Ja kādā dienā vai dienas daļā nevari trenēties, pasaki to trenerim, lai viņš neieplāno treniņu.</p>
         <ol>
-          <li>Sānu panelī atver <b>Ierobežojumi</b>. Zem saraksta ir veidlapa “Jauns ierobežojums”.</li>
+          <li>Sānu panelī atver <b>Ierobežojumi</b>. Zem saraksta ir veidlapa “Jauns ieraksts”; augšā jābūt izvēlētam <b>Ierobežojums</b>.</li>
           <li>Mazajā kalendārā uzspied uz <b>dienas vai dienām</b>, kurās nevari trenēties. Vari izvēlēties vairākas dienas uzreiz.</li>
           <li>Atzīmē <b>visu dienu</b> vai tikai <b>rītu</b>, <b>pusdienu</b> vai <b>vakaru</b>. Vari atzīmēt arī vairākas dienas daļas, piemēram rītu un vakaru.</li>
           <li>Laukā <b>Iemesls</b> īsi uzraksti, kāpēc.</li>
@@ -579,13 +580,14 @@
         <p>Ierobežojumi sarakstā paliek vēl 4 nedēļas pēc tam, kad tie beigušies, un tos var labot. Vecāki sarakstā vairs nerādās, bet kalendārā paliek.</p>
 
         <h3>Ja tev ir darba maiņa</h3>
-        <p>Ja strādā maiņās, vari to norādīt ar vienu klikšķi, nerakstot iemeslu pats. Treneris tad redz, kurās dienās strādā, un pielāgo treniņus.</p>
+        <p>Treneris redz, kurās dienās un cikos strādā, un pielāgo treniņus.</p>
         <ol>
-          <li>Veidlapā mazajā kalendārā izvēlies <b>dienu vai dienas</b>, kurās ir maiņa.</li>
-          <li>Zem lauka <b>Iemesls</b> ir gatavas pogas vienu zem otras: <span class="btn">12h dienas maiņa</span>, <span class="btn">12h nakts maiņa</span>, <span class="btn">24h maiņa</span> un <span class="btn">Stundas līdz naktij</span>. Uzspied uz piemērotās: tā kļūst tumši pelēka, un tās nosaukums ieliekas laukā Iemesls. Maiņu vajag izvēlēties ar pogu, ar roku uzrakstīt nevar. Kamēr maiņa ir izvēlēta, dienas daļu lodziņi (Rīts, Pusdiena, Vakars) pazūd, jo tie nav vajadzīgi. Ja uzspied uz izvēlētās maiņas vēlreiz, izvēle tiek noņemta un lodziņi atkal parādās.</li>
-          <li>Dienas daļu <b>izvēlēties nevajag</b>. Spied <span class="btn">Pievienot</span>.</li>
+          <li>Veidlapas augšā izvēlies <b>Darba maiņa</b>.</li>
+          <li>Mazajā kalendārā izvēlies <b>dienu vai dienas</b>, kurās ir maiņa.</li>
+          <li>Laukā <b>Maiņas laiks</b> ieraksti stundas, piemēram <i>13:00-22:00</i>, vai uzspied uz gatavas pogas: <span class="btn">12h dienas maiņa</span>, <span class="btn">12h nakts maiņa</span>, <span class="btn">24h maiņa</span> vai <span class="btn">Stundas līdz naktij</span>. Var arī abus kopā: ierakstīt stundas un uzspiest uz maiņas.</li>
+          <li>Dienas daļa nav jāizvēlas. Spied <span class="btn">Pievienot</span>.</li>
         </ol>
-        <p>Maiņu kalendārā redzi ar zīmi <b>💼</b> un tās nosaukumu (parastie ierobežojumi ir ar zīmi 🚫).</p>
+        <p>Maiņu kalendārā redzi ar zīmi <b>💼</b> un stundām vai nosaukumu (parastie ierobežojumi ir ar zīmi 🚫).</p>
         <div class="tip"><b>Maiņa neaizliedz trenēties.</b> Atšķirībā no slimības vai traumas, maiņa dienu neaizver: treneris tajā dienā joprojām var ieplānot treniņu, tikai zina, ka tu strādā. Ja tajā dienā tiešām nevari trenēties vispār, pievieno parastu ierobežojumu ar iemeslu un dienas daļu.</div>
       </section>
       <section id="zurnals">

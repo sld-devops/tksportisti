@@ -10,23 +10,40 @@ let restrictionEditingIds = [];
 let restrictionCalYear = new Date().getFullYear();
 let restrictionCalMonth = new Date().getMonth();
 
-// Work shifts the athlete can drop onto a day with one tap (the coach's list).
-// A shift is stored as an ordinary `restrictions` row whose reason is the shift
-// name (no new table), but it is INFORMATION only: it never blocks a day or a
-// day-part and never counts towards the week's "covered" cross, so the coach can
-// still plan a training in any part of that day. isShiftRestriction() is the one
-// place that tells the two apart; isTimeSlotRestricted() (below) and
-// getWeekStatuses() in db.js both skip shift rows through it.
+// Work shifts: a switch at the top of the form ("Ierobežojums | Darba maiņa").
+// A shift is stored as an ordinary `restrictions` row (no new table), but it is
+// INFORMATION only: it never blocks a day or a day-part and never counts towards
+// the week's "covered" cross, so the coach can still plan a training in any part
+// of that day. isShiftRestriction() is the one place that tells the two apart;
+// isTimeSlotRestricted() (below) and getWeekStatuses() in db.js both skip shift
+// rows through it. A shift is either one of the coach's presets, or the hours the
+// athlete typed (owner, 2026-12-05: the hours matter), stored as
+// "Maiņa: 13:00-22:00" with no day-part.
 const SHIFT_PRESETS = ["12h dienas maiņa", "12h nakts maiņa", "24h maiņa", "Stundas līdz naktij"];
 // Old name of the last preset: entries saved under it must still count as shifts.
 const SHIFT_LEGACY_NAMES = ["Nakts bankets"];
-// Which shift button is pressed in the open form (null = none). A shift is saved
-// ONLY through a button (owner, 2026-11-18): typing the same words by hand is
-// refused, because the form could not tell a typed text from a pressed button.
-let restrictionShift = null;
+const SHIFT_PREFIX = "Maiņa: ";
+// Which side of the switch the open form is on: "restriction" | "shift".
+let restrictionKind = "restriction";
 function isShiftRestriction(r) {
   const reason = (r?.reason || "").trim();
-  return !!r && (SHIFT_PRESETS.includes(reason) || SHIFT_LEGACY_NAMES.includes(reason));
+  return !!r && (SHIFT_PRESETS.includes(reason) || SHIFT_LEGACY_NAMES.includes(reason)
+    || (reason.startsWith(SHIFT_PREFIX) && !r.time_of_day));
+}
+
+// The preset the shift box starts with, if any: the box may hold a preset, hours,
+// or both ("12h dienas maiņa 13:00-22:00").
+function shiftPresetOf(text) {
+  const v = (text || "").trim();
+  return SHIFT_PRESETS.find(p => v === p || v.startsWith(p + " ")) || "";
+}
+
+// What is shown for an entry. A typed shift is stored with the "Maiņa: " marker,
+// but the 💼 icon already says so - and typed text often has the word itself
+// ("12h dienas maiņa 13:00-22:00"), which read as "maiņa" twice.
+function restrictionLabel(r) {
+  const reason = (r?.reason || "").trim();
+  return isShiftRestriction(r) && reason.startsWith(SHIFT_PREFIX) ? reason.slice(SHIFT_PREFIX.length) : reason;
 }
 
 // #region Restriction-checking helper functions (also used by app.js's calendar)
@@ -73,7 +90,7 @@ function startRestrictionEdit(idsCsv) {
   restrictionSelectedDates = new Set();
   restrictionCalYear = new Date().getFullYear();
   restrictionCalMonth = new Date().getMonth();
-  restrictionShift = null;
+  restrictionKind = "restriction";
 
   if (restrictionEditingIds.length) {
     // All rows in a group share the same date(s) - only the first is needed.
@@ -90,8 +107,8 @@ function startRestrictionEdit(idsCsv) {
       }
       restrictionCalYear = new Date(r.start_date).getFullYear();
       restrictionCalMonth = new Date(r.start_date).getMonth();
-      // Editing an existing shift: its button shows as pressed.
-      if (SHIFT_PRESETS.includes((r.reason || "").trim())) restrictionShift = r.reason.trim();
+      // Editing an existing shift opens the shift side of the switch.
+      if (isShiftRestriction(r)) restrictionKind = "shift";
     }
   }
 
@@ -100,7 +117,7 @@ function startRestrictionEdit(idsCsv) {
 }
 
 function cancelRestrictionEdit() {
-  restrictionShift = null;
+  restrictionKind = "restriction";
   restrictionEditingIds = [];
   restrictionSelectedDates = new Set();
   renderRestrictionCards();
@@ -202,19 +219,23 @@ function updateSaveButtonState() {
 
 // #region Saving and rendering the cards
 async function saveRestrictionForm() {
-  const reason = document.getElementById("restrictionReasonInput")?.value.trim();
-  if (!reason) { alert("Lūdzu, uzrakstiet iemeslu!"); return; }
+  const isShift = restrictionKind === "shift";
+  const typed = document.getElementById(isShift ? "restrictionShiftInput" : "restrictionReasonInput")?.value.trim();
+  if (!typed) { alert(isShift ? "Lūdzu, ieraksti maiņas stundas vai izvēlies maiņu!" : "Lūdzu, uzrakstiet iemeslu!"); return; }
   if (restrictionSelectedDates.size === 0) { alert("Lūdzu, izvēlieties vismaz vienu datumu!"); return; }
 
-  const todBoxes = [...document.querySelectorAll('input[name="restrictionTod"]:checked')];
-  // A work shift blocks nothing, so it needs no day-part; it is stored as one
-  // whole-day row (time_of_day null) that isTimeSlotRestricted() ignores.
-  const isShift = (restrictionShift !== null && reason === restrictionShift) || SHIFT_LEGACY_NAMES.includes(reason);
-  if (!isShift && SHIFT_PRESETS.includes(reason)) {
-    alert("Darba maiņu izvēlies ar pogu zem iemesla lodziņa, nevis raksti ar roku.");
+  let reason = typed;
+  if (isShift) {
+    // A preset is stored under its own name; typed hours get the marker.
+    if (!SHIFT_PRESETS.includes(typed) && !SHIFT_LEGACY_NAMES.includes(typed) && !typed.startsWith(SHIFT_PREFIX)) reason = SHIFT_PREFIX + typed;
+  } else if (isShiftRestriction({ reason: typed })) {
+    alert("Darba maiņu pievieno, formas augšā izvēloties \"Darba maiņa\".");
     return;
   }
-  if (todBoxes.length === 0 && !isShift) { alert("Lūdzu, izvēlieties vismaz vienu dienas laiku!"); return; }
+
+  const todBoxes = isShift ? [] : [...document.querySelectorAll('input[name="restrictionTod"]:checked')];
+  // A shift blocks nothing, so it is one whole-day row (time_of_day null).
+  if (!isShift && todBoxes.length === 0) { alert("Lūdzu, izvēlieties vismaz vienu dienas laiku!"); return; }
   const tods = todBoxes.length ? todBoxes.map(cb => cb.value || null) : [null];
   const athleteId = getSelectedAthleteId();
 
@@ -267,11 +288,11 @@ async function saveRestrictionForm() {
       const rangeText = ranges.map(r => r.end ? `${formatDateLV(r.start)}–${formatDateLV(r.end)}` : formatDateLV(r.start)).join(", ");
       queueNotificationEmail("restriction:" + athleteId, {
         target: "coach",
-        subject: `Jauns ierobežojums: ${who} (${rangeText})`,
-        message: `${who} pievienoja/mainīja ierobežojumu (${rangeText}).\nIemesls: ${reason}\n\nAtver lietotni: https://tksportisti.netlify.app`,
+        subject: `${isShift ? "Darba maiņa" : "Jauns ierobežojums"}: ${who} (${rangeText})`,
+        message: `${who} pievienoja/mainīja ${isShift ? "darba maiņu" : "ierobežojumu"} (${rangeText}).\n${isShift ? "Maiņa" : "Iemesls"}: ${restrictionLabel({ reason })}\n\nAtver lietotni: https://tksportisti.netlify.app`,
       });
     }
-    restrictionShift = null;
+    restrictionKind = "restriction";
     restrictionEditingIds = [];
     restrictionSelectedDates = new Set();
     await loadNonTemplateData();
@@ -353,7 +374,7 @@ function renderRestrictionCards() {
               <span class="restriction-dates">${period}</span>
               ${todBadges}
             </div>
-            <div class="restriction-card-reason">${escapeHtml(g.reason)}</div>
+            <div class="restriction-card-reason">${g.rows.some(isShiftRestriction) ? "💼 " : ""}${escapeHtml(restrictionLabel(g.rows[0]))}</div>
           </div>
         `;
       }).join("")
@@ -383,15 +404,30 @@ function renderRestrictionCards() {
     </label>
   `).join("");
 
+  const isShiftForm = restrictionKind === "shift";
+  const editingIsShift = !!editing && isShiftRestriction(editing);
+  const editingText = editing ? (editing.reason || "").trim() : "";
+  // The typed hours without the stored marker.
+  const shiftText = editingIsShift ? (editingText.startsWith(SHIFT_PREFIX) ? editingText.slice(SHIFT_PREFIX.length) : editingText) : "";
+
   const form = canEdit ? `
     <div class="restriction-form">
-      <h3 class="restriction-form-title">${editing ? "Rediģēt ierobežojumu" : "Jauns ierobežojums"}</h3>
+      <h3 class="restriction-form-title">${editing ? "Rediģēt" : "Jauns ieraksts"}</h3>
+      <div class="view-tabs interval-mode-tabs restriction-kind-tabs">
+        <button type="button" data-restriction-kind="restriction"${isShiftForm ? "" : ' class="active"'}>Ierobežojums</button>
+        <button type="button" data-restriction-kind="shift"${isShiftForm ? ' class="active"' : ""}>Darba maiņa</button>
+      </div>
       <div class="mini-calendar" id="miniCalendar"></div>
       <div class="selected-dates-list" id="selectedDatesList"></div>
-      <div class="tod-radio-group" id="restrictionTodGroup" ${restrictionShift !== null ? "hidden" : ""}>${todRadiosHtml}</div>
-      <label>Iemesls - uzraksti iemeslu vai izvēlies darba maiņu <textarea id="restrictionReasonInput" class="restriction-input" rows="2">${editing ? escapeHtml(editing.reason || "") : ""}</textarea></label>
-      <div class="shift-presets" id="shiftPresets">
-        ${SHIFT_PRESETS.map(name => `<button class="shift-preset-btn${name === restrictionShift ? " is-selected" : ""}" type="button" aria-pressed="${name === restrictionShift}" data-shift-preset="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join("")}
+      <div id="restrictionOnlyFields" class="restriction-kind-fields"${isShiftForm ? " hidden" : ""}>
+        <div class="tod-radio-group" id="restrictionTodGroup">${todRadiosHtml}</div>
+        <label>Iemesls <textarea id="restrictionReasonInput" class="restriction-input" rows="2">${editing && !editingIsShift ? escapeHtml(editingText) : ""}</textarea></label>
+      </div>
+      <div id="shiftOnlyFields" class="restriction-kind-fields"${isShiftForm ? "" : " hidden"}>
+        <label><span>Maiņas laiks<span class="shift-hint">Ieraksti darba laiku un/vai izvēlies no opcijām</span></span> <input id="restrictionShiftInput" class="restriction-input" type="text" placeholder="13:00-22:00" value="${escapeHtml(shiftText).replace(/"/g, "&quot;")}" /></label>
+        <div class="shift-presets" id="shiftPresets">
+          ${SHIFT_PRESETS.map(name => `<button class="shift-preset-btn${name === shiftPresetOf(shiftText) ? " is-selected" : ""}" type="button" aria-pressed="${name === shiftPresetOf(shiftText)}" data-shift-preset="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join("")}
+        </div>
       </div>
       <div class="restriction-form-actions">
         ${editing ? `<button class="cancel-action panel-add-btn" id="cancelRestrictionEditBtn" type="button">Atcelt</button>` : ""}
@@ -446,44 +482,40 @@ function renderRestrictionCards() {
         }
       });
     });
-    // A shift fills the reason and ticks NOTHING: it blocks no part of the day
-    // (see isShiftRestriction), so no day-part has to be chosen. The date comes
-    // from the calendar above; nothing is saved until "Pievienot".
+    // The switch only shows one side or the other, without redrawing, so the
+    // picked dates and anything typed stay.
+    document.querySelectorAll("[data-restriction-kind]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        restrictionKind = btn.dataset.restrictionKind;
+        document.querySelectorAll("[data-restriction-kind]").forEach(b => b.classList.toggle("active", b === btn));
+        document.getElementById("restrictionOnlyFields").hidden = restrictionKind === "shift";
+        document.getElementById("shiftOnlyFields").hidden = restrictionKind !== "shift";
+      });
+    });
+    // A preset puts its name in front of whatever hours are typed (another preset
+    // swaps it, the same one again takes it out). The button stays marked while
+    // the box starts with that name.
+    const shiftInput = document.getElementById("restrictionShiftInput");
     const markShiftButtons = () => {
+      const current = shiftPresetOf(shiftInput.value);
       document.querySelectorAll("[data-shift-preset]").forEach(b => {
-        const on = b.dataset.shiftPreset === restrictionShift;
+        const on = b.dataset.shiftPreset === current;
         b.classList.toggle("is-selected", on);
         b.setAttribute("aria-pressed", String(on));
       });
-      // A shift needs no day-part, so the day-part boxes are out of the way while one is pressed.
-      const todGroup = document.getElementById("restrictionTodGroup");
-      if (todGroup) todGroup.hidden = restrictionShift !== null;
     };
     document.querySelectorAll("[data-shift-preset]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const reasonBox = document.getElementById("restrictionReasonInput");
-        // Pressing the pressed button again lets go of it: nothing is chosen and the
-        // day-part boxes come back (the reason box is emptied if it only held the shift).
-        if (restrictionShift === btn.dataset.shiftPreset) {
-          if (reasonBox && reasonBox.value.trim() === restrictionShift) reasonBox.value = "";
-          restrictionShift = null;
-          markShiftButtons();
-          return;
-        }
-        restrictionShift = btn.dataset.shiftPreset;
-        if (reasonBox) reasonBox.value = restrictionShift;
-        document.querySelectorAll('input[name="restrictionTod"]').forEach(cb => { cb.checked = false; });
+        const value = shiftInput.value.trim();
+        const current = shiftPresetOf(value);
+        const hours = value.slice(current.length).trim();
+        const name = btn.dataset.shiftPreset;
+        shiftInput.value = name === current ? hours : [name, hours].filter(Boolean).join(" ");
         markShiftButtons();
         updateSaveButtonState();
       });
     });
-    // Changing the words by hand un-presses the button: it is an ordinary restriction again.
-    document.getElementById("restrictionReasonInput")?.addEventListener("input", (e) => {
-      if (restrictionShift !== null && e.target.value.trim() !== restrictionShift) {
-        restrictionShift = null;
-        markShiftButtons();
-      }
-    });
+    shiftInput?.addEventListener("input", markShiftButtons);
     document.getElementById("saveRestrictionBtn")?.addEventListener("click", saveRestrictionForm);
     document.getElementById("cancelRestrictionEditBtn")?.addEventListener("click", cancelRestrictionEdit);
   }

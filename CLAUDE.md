@@ -303,6 +303,8 @@ Two-part fix, both belt-and-suspenders rather than either alone:
 - `getLogEntriesByPlanId(planId)` (`db.js`) queries `log_entries` directly by `plan_id`, no date range. `saveLogBtn`'s handler now calls this instead of reading `logEntries`, and deletes **every** row it returns (plural, in case a stale-cache save had already created a duplicate before this fix) before inserting the new one. This is the actual fix — it can no longer matter whether the local cache is fresh.
 - `dedupeLogEntriesByPlan()` (`app.js`) is a safety net applied to `dayLog` in `renderMonthViewInline` only: if two rows ever do share a `plan_id` (leftover from before this fix, or some future bug), it keeps whichever has the later `created_at` and drops the rest, while leaving plan-less rows (self-logs, day-level logs) untouched since several of those can legitimately share a day. It does not fix the cause, only hides a recurrence from view — don't treat it as a substitute for the live-lookup fix above if this pattern shows up somewhere else.
 
+**Since 2026-12-04 `saveLogBtn` inserts the new row first and deletes the old ones afterwards** (both branches), so a refused save (no internet) cannot cost the earlier record; a failure shows an alert, the dialog stays open, and the button is disabled while saving (a double tap would leave two rows). `getLogEntriesByPlanId()` returns whole rows and throws on error - it used to select only `id`, which silently dropped the coach's `_coach` note on every re-save and re-sent the question e-mail.
+
 `supabase/cleanup_duplicate_logs.sql` finds and removes any duplicates that already exist from before this fix (keeps the newest `log_entries` row per `plan_id`, run manually in the Supabase SQL editor).
 
 ### `races` and `monthRaces` are week/month-scoped — look races up with `findRaceById`
@@ -427,6 +429,20 @@ When building or restyling a list-style panel body in the sidebar (the narrow ~3
 - **Both roles can add and edit** (unlike Polar/self-tests/Rufjē, which are athlete-only with the coach reading). The badge therefore follows the pace/HR-map two-way pattern, not the seven-panel one-way pattern: `edited_by`/`edited_at` ride inside each row, `lactateSeenKey()` folds both into the localStorage key so a re-edit by the other side reopens the badge, and the collapse-handler branch that clears it is deliberately not gated on `activeRole === "coach"`.
 - **The dialog is intentionally still a `<dialog>`, not inline-in-panel.** The "Sidebar panel visual conventions" note above prefers inline forms for anything converted since 2026-07-15, but a stage table (4-7 rows × 4 columns) does not fit in the ~300px sidebar column at all — Polar tests already established the dialog escape hatch for exactly this shape of form, and `.lactate-dialog` widens the shared `.session-dialog` (`max-width: 620px`) rather than trying to shrink the table.
 - **Typing in a stage must not rebuild the step rows** — same caret-loss trap documented elsewhere in this file for the self-log and restrictions forms. `renderLactateSteps()` only rebuilds the DOM when a step is added or removed; every keystroke instead calls `renderLactateResult()`, which reads current values via `readLactateStepsFromDom()` and only touches the result/curve container.
+
+### Fixes and conveniences from the 2026-12-05 critique
+
+- **Athlete-typed text is always `escapeHtml()`-ed** before it goes into a template (log notes, `athlete_comment`, the weekly athlete comment) - it used to be raw HTML in the coach's browser. Other free-text fields (race names, logged duration/pulse) have not been audited yet.
+- **Log / edit dialogs ignore Enter in an input** (their only submit button is "Atcelt"); the log dialog asks before Atcelt/Esc throws away anything typed (`logDialogDirty`, reset by both openers).
+- Race ✕ asks `confirm()` first.
+- The athlete's "📝 Pierakstīt izpildīto" is now "+ Treniņš ārpus plāna", a quiet dashed button (still unconditional). Older notes naming the old label mean this button.
+- `scrollToToday()`: athlete, <=1040px, once from `initApp()`.
+- `#athleteStepper` wraps the week row's name tag (`#activeAthleteName`) with ‹ › (coach with an athlete picked), `renderAthleteStepper()`; order = the dropdown rows. It was briefly a fixed pill at the bottom of the screen; the owner did not want the name shown twice.
+- The athlete does not see the coach's weekly comment box when it is empty and the week is not marked reviewed (`hideCoachBox` in `renderWeekComments()`); it is `hidden`, not removed, because the shared save reads its textareas.
+
+### Work shifts with typed hours (2026-12-05)
+
+Supersedes "A work shift is saved only through its button". The restrictions form has an "Ierobežojums | Darba maiņa" switch (`restrictionKind`; toggles two blocks with `hidden`, no redraw). A shift is either a preset name or typed hours stored as `Maiņa: 13:00-22:00` with `time_of_day` null (`SHIFT_PREFIX`; `isShiftRestriction()` recognises both). No day-part, blocks nothing, no new column. Text typed earlier as an ordinary restriction stays a restriction.
 
 ## Conventions
 
