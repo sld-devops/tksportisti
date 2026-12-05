@@ -1,0 +1,11 @@
+Kas jauns portālā (5.12.2026.)
+
+SPORTISTIEM
+
+* Pie izpildītā treniņa var pievienot Strava aktivitātes saiti. Ierakstot izpildi (arī "+ Treniņš ārpus plāna"), lauciņā "Strava aktivitātes saite" iekopē saiti no Strava (Share → Copy link). Pie treniņa parādīsies maza oranža Strava ikona, kas atver aktivitāti. Lauciņš nav obligāts.
+
+TRENERIM
+
+* Ja sportists pievienojis Strava saiti, pie viņa izpildes redzēsi oranžu ikonu. Ko tur varēsi apskatīt, atkarīgs no sportista Strava privātuma iestatījumiem.
+* Sportista paroles logā (Sportistu pārvaldība) poga "Ģenerēt" tagad ir virs paroles lodziņa. "Kopēt" nokopē gatavu ziņu sportistam ar portāla adresi, lietotājvārdu un paroli. Tāpat strādā arī pēc jauna sportista izveides.
+* Sportistu pārvaldībā sportisti ir tādā pašā secībā kā "Sportisti" izvēlnē.
