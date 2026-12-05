@@ -4,10 +4,15 @@ SPORTISTIEM
 
 * Telefonā, atverot portālu, lapa uzreiz aizritinās līdz šodienai.
 * Darba maiņu tagad var ierakstīt ar stundām. Panelī "Ierobežojumi" augšā izvēlies "Darba maiņa", atzīmē dienas, ieraksti, piemēram, 13:00-22:00 (var arī kopā ar kādu no gatavajām maiņām) un spied "Pievienot". Maiņa neaizliedz trenēties.
+* Pie izpildītā treniņa var pievienot Strava aktivitātes saiti. Ierakstot izpildi (arī "+ Treniņš ārpus plāna"), lauciņā "Strava aktivitātes saite" iekopē saiti no Strava (Share → Copy link). Kartītes augšā, blakus treniņa veida ikonai, parādīsies maza oranža Strava ikona, kas atver aktivitāti. Lauciņš nav obligāts.
+* Ja kādā logā kaut ko esi ierakstījis un nejauši noklikšķini ārpus tā, portāls vispirms pajautā, vai tiešām aizvērt.
 * Ja treneris nedēļas komentāru nav rakstījis, tukšo lodziņu vairs neredzi.
 
 TRENERIM
 
 * Blakus nedēļas pogām pie sportista vārda ir bultiņas ‹ ›, ar kurām var pārslēgties uz iepriekšējo vai nākamo sportistu.
 * Darba maiņās redzēsi arī stundas, ko sportists ierakstījis (kalendārā ar 💼).
-
+* Ja sportists pievienojis Strava saiti, pie viņa treniņa redzēsi oranžu ikonu. Ko tur varēsi apskatīt, atkarīgs no sportista Strava privātuma iestatījumiem.
+* Arī taviem logiem (piemēram, "Rediģēt treniņu"): ja kaut ko esi mainījis un noklikšķini ārpus loga, portāls pajautā, vai tiešām aizvērt.
+* Sportista paroles logā (Sportistu pārvaldība) poga "Ģenerēt" tagad ir virs paroles lodziņa. "Kopēt" nokopē gatavu ziņu sportistam ar portāla adresi, lietotājvārdu un paroli. Tāpat strādā arī pēc jauna sportista izveides.
+* Sportistu pārvaldībā sportisti ir tādā pašā secībā kā "Sportisti" izvēlnē.
