@@ -1,0 +1,22 @@
+TOMA KOMASA SPORTISTU PORTĀLS: KAS IR JAUNS (05.12.2026.)
+
+SPORTISTIEM
+
+* Telefonā, atverot portālu, lapa uzreiz aizritinās līdz šodienai.
+* Darba maiņu tagad var ierakstīt ar stundām. Panelī "Ierobežojumi" augšā izvēlies "Darba maiņa", atzīmē dienas, ieraksti, piemēram, 13:00-22:00 (var arī kopā ar kādu no gatavajām maiņām) un spied "Pievienot". Maiņa neaizliedz trenēties.
+* Poga "Pierakstīt izpildīto" tagad saucas "+ Treniņš ārpus plāna". To lieto tikai tam, kas nebija plānā; plānotam treniņam spied "Ierakstīt izpildi" uz tā kartītes.
+* Izpildes logā ierakstītais vairs nepazūd nejauši: Enter vai tastatūras "Aiziet" logu neaizver, un pirms "Atcelt" portāls pajautā.
+* Ja izpildi neizdodas saglabāt (piemēram, nav interneta), parādās paziņojums, logs paliek atvērts, un iepriekšējais ieraksts nepazūd.
+* Sacensības vairs netiek dzēstas uzreiz, portāls vispirms pajautā.
+* Ja treneris nedēļas komentāru nav rakstījis, tukšo lodziņu vairs neredzi.
+* Pulsam izpildē vairs netiek pievienots "vid.", rāda tieši tā, kā ierakstīji.
+* Telefonā statistikā var nospiest arī "Pēdējie 12 mēneši" (poga bija nogriezta).
+
+TRENERIM
+
+* Blakus nedēļas pogām pie sportista vārda ir bultiņas ‹ ›, ar kurām var pārslēgties uz iepriekšējo vai nākamo sportistu.
+* Darba maiņās redzēsi arī stundas, ko sportists ierakstījis (kalendārā ar 💼).
+* Tavs komentārs pie sportista izpildes vairs nepazūd, kad sportists izpildi saglabā no jauna, un par vienu un to pašu jautājumu e-pasts nenāk divreiz.
+* Sportista piezīmes portālā tagad vienmēr rādās tikai kā parasts teksts (drošības labojums).
+
+Ja kaut kas nestrādā vai nav skaidrs, pajautā WhatsApp grupā "Toma sportisti".
