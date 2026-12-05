@@ -123,6 +123,7 @@ saveNewUserBtn?.addEventListener("click", async () => {
       </div>
     `;
     createUserResult.hidden = false;
+    delete createUserDialog.dataset.dirty; // saved: nothing left to lose
 
     document.getElementById("copyUserCredsBtn")?.addEventListener("click", () => {
       navigator.clipboard.writeText(credentialsMessage(result.username, result.password));

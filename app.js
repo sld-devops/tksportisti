@@ -68,9 +68,25 @@ let calendarMode = localStorage.getItem("calendarMode") || (window.matchMedia("(
 // every time the user clicks on this element; `e` is the event object
 // carrying information about the click (including `e.target` - what was
 // actually clicked on).
+//
+// A stray click must not throw away something half-filled, so a dialog in which
+// anything was changed asks first. `data-dirty` marks that; it is cleared when
+// the dialog closes (saving closes it directly and asks nothing).
+const keepDialogTyping = (dialog) => dialog.dataset.dirty === "1" && !confirm("Aizvērt bez saglabāšanas? Ierakstītais pazudīs.");
+// Buttons that change a dialog's contents without any input/change event.
+const DIALOG_EDIT_BUTTONS = ".icon-btn, #epVarAddSegment, .var-seg-remove, #ltAddStepBtn, .lt-remove-step, #bulkApplySelectAllBtn";
+
 document.querySelectorAll("dialog").forEach((dialog) => {
+  const markDirty = () => { dialog.dataset.dirty = "1"; };
+  // Capture phase: also sees events dispatched without bubbling, and runs
+  // before a remove button takes itself out of the page.
+  dialog.addEventListener("input", markDirty, true);
+  dialog.addEventListener("change", markDirty, true);
+  dialog.addEventListener("click", (e) => { if (e.target.closest(DIALOG_EDIT_BUTTONS)) markDirty(); }, true);
+  dialog.addEventListener("close", () => { delete dialog.dataset.dirty; });
   dialog.addEventListener("click", (e) => {
-    if (e.target === dialog) dialog.close();
+    if (e.target !== dialog || keepDialogTyping(dialog)) return;
+    dialog.close();
   });
 });
 
@@ -2392,7 +2408,7 @@ function stravaIconHtml(log) {
 }
 
 function logStravaFieldHtml(url) {
-  return `<label class="field-label log-strava-row">Strava aktivitātes saite (nav obligāta)<input type="text" id="logStrava" inputmode="url" autocomplete="off" placeholder="Iekopē saiti no Strava" value="${escapeHtml(url || "")}" /></label>`;
+  return `<label class="field-label log-strava-row">Strava aktivitātes saite (nav obligāta)<input type="text" id="logStrava" inputmode="url" autocomplete="off" value="${escapeHtml(url || "")}" /></label>`;
 }
 
 function logQuestionCheckboxHtml(checked) {
@@ -2631,7 +2647,7 @@ function buildIntervalDisplayHtml(done, paceBoundsMap, section, plannedIntervalC
   return display;
 }
 
-// A saved "Vidējais/diapazona temps" value is either one reading ("5:05") or
+// A saved "Temps" value is either one reading ("5:05") or
 // a written "no-lidz" range ("5:00-5:10", the same dash convention as target
 // paces and interval blocks) - parseAthleteInput can't read the dash, so a
 // range would otherwise render as plain uncoloured text. Each half is
@@ -2934,13 +2950,13 @@ function renderPlanCard(plan) {
   if (isCoach) {
     const isCopied = copiedItem?.kind === "plan" && copiedItem.planId === plan.id;
     const logBlock = planLog
-      ? `<div class="log-card log-inline">${stravaIconHtml(planLog)}${loggedTodNoteHtml(planLog, plan)}${planLogData.length ? renderLogEntryLines(planLogData, paceBoundsMap, plannedIntervalCount, plan.details, false, "week") : ""}${feelingBadge}${planLogNotes}${questionBlockHtml(planLog)}${execCoachNoteHtml(planLog)}</div>`
+      ? `<div class="log-card log-inline">${loggedTodNoteHtml(planLog, plan)}${planLogData.length ? renderLogEntryLines(planLogData, paceBoundsMap, plannedIntervalCount, plan.details, false, "week") : ""}${feelingBadge}${planLogNotes}${questionBlockHtml(planLog)}${execCoachNoteHtml(planLog)}</div>`
       : "";
 
     return `
       <article class="session-card plan-card-centered is-draggable${notCompleted ? " not-completed" : ""}${newPlanClass(plan.id)}${isCopied ? " is-copied" : ""}" data-plan-id="${plan.id}">
         ${todBadgeCoach}
-        <span class="plan-type-badge">${plan.custom_icon || badgeForTitle(plan.title)}</span>
+        <span class="plan-type-badge">${stravaIconHtml(planLog)}${plan.custom_icon || badgeForTitle(plan.title)}</span>
         ${notCompleted ? '<span class="not-completed-icon-abs">!</span>' : ""}
         <div class="task-card"><h3>${displayTitle(plan.title)}</h3>${movedBadge}${hasPamatdala ? formatDetailsForCard(plan.details, "week").replace(/\n/g, "<br>") : ""}<textarea class="inline-comment" rows="1" data-comment-plan="${plan.id}" data-comment-type="coach" placeholder="Trenera komentārs...">${plainComment(plan.coach_comment) || ""}</textarea></div>
         ${logBlock}
@@ -2953,13 +2969,13 @@ function renderPlanCard(plan) {
   const logActions = planLog ? `<div class="log-actions"><button class="edit-log-btn icon-action-btn" data-log-plan="${plan.id}" type="button" title="Rediģēt">✏️</button><button class="log-delete-btn icon-action-btn is-delete" data-delete-log="${planLog.id}" type="button" title="Dzēst">✕</button></div>` : "";
 
   const logBlock = planLog
-    ? `<div class="log-card log-inline">${stravaIconHtml(planLog)}${loggedTodNoteHtml(planLog, plan)}${planLogData.length ? renderLogEntryLines(planLogData, paceBoundsMap, plannedIntervalCount, plan.details, false, "week") : ""}${feelingBadge}${planLogNotes}${questionBlockHtml(planLog)}${execCoachNoteHtml(planLog)}</div>`
+    ? `<div class="log-card log-inline">${loggedTodNoteHtml(planLog, plan)}${planLogData.length ? renderLogEntryLines(planLogData, paceBoundsMap, plannedIntervalCount, plan.details, false, "week") : ""}${feelingBadge}${planLogNotes}${questionBlockHtml(planLog)}${execCoachNoteHtml(planLog)}</div>`
     : `<button class="add-day-button log-plan-button" data-log-plan="${plan.id}" type="button">IERAKSTĪT IZPILDI</button>`;
 
   return `
     <article class="session-card plan-card-centered${notCompleted ? " not-completed" : ""}${newPlanClass(plan.id)}" data-plan-id="${plan.id}">
       ${todBadge}
-      <span class="plan-type-badge">${plan.custom_icon || badgeForTitle(plan.title)}</span>
+      <span class="plan-type-badge">${stravaIconHtml(planLog)}${plan.custom_icon || badgeForTitle(plan.title)}</span>
       ${notCompleted ? '<span class="not-completed-icon-abs">!</span>' : ""}
       <div class="task-card"><h3>${displayTitle(plan.title)}</h3>${movedBadge}${hasPamatdala ? formatDetailsForCard(plan.details, "week").replace(/\n/g, "<br>") : ""}${plainComment(plan.coach_comment) ? `<div class="log-notes">${escapeHtml(plainComment(plan.coach_comment))}</div>` : ""}</div>
       ${logBlock}
@@ -6531,8 +6547,8 @@ function logFallbackMainRowHtml(plan) {
   // "Koptreniņš" with no written length starts at 1h; the athlete can change it.
   const groupSession = /Koptreniņš\s*$/.test(plan.title || "") && (st === "VFS" || st === "SFS");
   const duration = `<label>Garums/ilgums <input class="log-actual-duration"${groupSession ? ' value="1h"' : ""} /></label>`;
-  const pulse = `<label>Vidējais/diapazona pulss <input class="log-actual-pulse" /></label>`;
-  const pace = `<label>Vidējais/diapazona temps <input class="log-actual-pace" /></label>`;
+  const pulse = `<label>Pulss <input class="log-actual-pulse" /></label>`;
+  const pace = `<label>Temps <input class="log-actual-pace" /></label>`;
   let fields, grid = "field-grid";
   if (st === "VFS" || st === "SFS") {
     fields = duration;
@@ -6559,20 +6575,18 @@ function logFallbackMainRowHtml(plan) {
 // The log dialog also asks before "Atcelt" / Esc discards something typed or
 // ticked. Filling it from a saved record fires no events, so merely looking at
 // one and closing it asks nothing.
-let logDialogDirty = false;
-["input", "change"].forEach((type) => logDialog.addEventListener(type, () => { logDialogDirty = true; }));
-const keepLogTyping = () => logDialogDirty && !confirm("Aizvērt bez saglabāšanas? Ierakstītais pazudīs.");
+// The log dialog also asks on "Atcelt" and Esc (see keepDialogTyping at the top).
 logDialog.querySelector('button[value="cancel"]').addEventListener("click", (e) => {
-  if (keepLogTyping()) e.preventDefault();
+  if (keepDialogTyping(logDialog)) e.preventDefault();
 });
 logDialog.addEventListener("cancel", (e) => {
-  if (keepLogTyping()) e.preventDefault();
+  if (keepDialogTyping(logDialog)) e.preventDefault();
 });
 
 function openPlanLogDialog(planId) {
   const plan = plans.find((p) => p.id === planId);
   if (!plan) return;
-  logDialogDirty = false;
+  delete logDialog.dataset.dirty;
   logDialogDate = plan.date;
   logDialogPlanId = plan.id;
   const existingLog = logEntries.find((l) => l.plan_id === plan.id);
@@ -6669,13 +6683,13 @@ function openPlanLogDialog(planId) {
       // A written pace can be one reading ("4:32") or a "no-lidz" range
       // ("4:35-4:28", the same dash convention as target paces and interval
       // blocks) - one free-text box, the athlete's choice which they write.
-      const paceField = `<label>Vidējais/diapazona temps <input class="log-actual-pace" /></label>`;
+      const paceField = `<label>Temps <input class="log-actual-pace" /></label>`;
       const pulseStr = extractPulse(line);
       html += `<div class="log-section-row" data-log-section="${line.split(":")[0]}">
         <div class="log-target">${line}</div>
         <div class="field-grid field-grid-3">
           <label>Garums/ilgums <input class="log-actual-duration" /></label>
-          <label>Vidējais/diapazona pulss <input class="log-actual-pulse" /></label>
+          <label>Pulss <input class="log-actual-pulse" /></label>
           ${paceField}
         </div>
       </div>`;
@@ -6685,7 +6699,7 @@ function openPlanLogDialog(planId) {
       html += `<div class="log-section-row" data-log-section="${sectionName}">
         <div class="log-target">${line}</div><div class="field-grid">
           <label>Garums/ilgums <input class="log-actual-duration" /></label>
-          <label>Vidējais/diapazona pulss <input class="log-actual-pulse" /></label>
+          <label>Pulss <input class="log-actual-pulse" /></label>
         </div>
       </div>`;
     }
@@ -6697,8 +6711,8 @@ function openPlanLogDialog(planId) {
   html += `<div class="dlg-card log-extra-card">`;
   html += getRatingHtml(plan.title, plan.custom_icon);
   html += `<div class="comment-label">Papildus komentāri un piezīmes par treniņa norisi</div><textarea class="inline-comment" id="logAthleteComment" rows="5"></textarea>`;
-  html += logStravaFieldHtml(loggedStrava(existingLog));
   html += logQuestionCheckboxHtml(loggedQuestion(existingLog));
+  html += logStravaFieldHtml(loggedStrava(existingLog));
   html += `</div>`;
   logFormContent.innerHTML = html;
 
@@ -6735,7 +6749,7 @@ function openPlanLogDialog(planId) {
 }
 
 function openLogDialog(dateStr) {
-  logDialogDirty = false;
+  delete logDialog.dataset.dirty;
   logDialogDate = dateStr;
   logDialogPlanId = null;
   const existingLog = logEntries.find((l) => l.date === dateStr && !l.plan_id);
@@ -6822,13 +6836,13 @@ function openLogDialog(dateStr) {
         } else {
         const paceStr = extractPace(line);
       // Same single free-text box as openPlanLogDialog, same dash-range choice.
-      const paceField = `<label>Vidējais/diapazona temps <input class="log-actual-pace" /></label>`;
+      const paceField = `<label>Temps <input class="log-actual-pace" /></label>`;
         const pulseStr = extractPulse(line);
         html += `<div class="log-section-row" data-log-section="${line.split(":")[0]}">
           <div class="log-target">${line}</div>
           <div class="field-grid">
             <label>Garums/ilgums <input class="log-actual-duration" /></label>
-            <label>Vidējais/diapazona pulss <input class="log-actual-pulse" /></label>
+            <label>Pulss <input class="log-actual-pulse" /></label>
             ${paceField}
           </div>
         </div>`;
@@ -6847,8 +6861,8 @@ function openLogDialog(dateStr) {
   html += `<div class="dlg-card log-extra-card">`;
   html += getRatingHtml(dayPlans[0].title, dayPlans[0].custom_icon);
   html += `<div class="comment-label">Papildus komentāri un piezīmes par treniņa norisi</div><textarea class="inline-comment" id="logAthleteComment" rows="5"></textarea>`;
-  html += logStravaFieldHtml(loggedStrava(existingLog));
   html += logQuestionCheckboxHtml(loggedQuestion(existingLog));
+  html += logStravaFieldHtml(loggedStrava(existingLog));
   html += `</div>`;
   logFormContent.innerHTML = html;
 
@@ -7084,7 +7098,7 @@ function getPaceRangeColor(fromP, toP, bounds) {
   return rank[fromC] >= rank[toC] ? fromC : toC;
 }
 
-// "Vidējais/diapazona temps" is one free-text box where the athlete writes
+// "Temps" is one free-text box where the athlete writes
 // either a single reading ("4:32") or a "no-lidz" range ("4:35-4:28", the
 // same dash convention as target paces) - whichever shape it reads as,
 // colour accordingly, on every keystroke.

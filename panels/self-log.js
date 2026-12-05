@@ -129,8 +129,8 @@ function renderSelfLogForm(dateStr) {
       ${selfLogRatingHtml(existing?.feeling || "")}
       <div class="self-log-field-label">Komentārs</div>
       <textarea class="self-log-comment inline-comment" rows="2" placeholder="Sportista komentārs...">${escapeHtml(existing?.notes || "")}</textarea>
-      ${logStravaFieldHtml(d.strava)}
       ${logQuestionCheckboxHtml(!!d.q)}
+      ${logStravaFieldHtml(d.strava)}
       <div class="self-log-form-actions">
         <button class="add-day-button self-log-save-btn" data-self-log-save="${dateStr}" type="button">Saglabāt</button>
         <button class="cancel-action self-log-cancel-btn" data-self-log-cancel="1" type="button">Atcelt</button>
@@ -179,9 +179,8 @@ function renderSelfLogCard(log, dayCommentTaken) {
   return `
     <article class="session-card self-log-card">
       <div class="self-log-head">${todBadge}<span class="self-log-badge">📝 Sportista ieraksts</span></div>
-      <span class="plan-type-badge">${icon}</span>
+      <span class="plan-type-badge">${stravaIconHtml(log)}${icon}</span>
       <div class="self-log-frame">
-        ${stravaIconHtml(log)}
         <h3>${escapeHtml(displayTitle(title))}</h3>
         <div class="self-log-text-view">
           ${textHtml}

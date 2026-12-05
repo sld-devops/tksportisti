@@ -962,3 +962,7 @@ Same snow photo (`images/bg-snow.jpg`, fixed), a dark strip behind the title, gl
 
 Fetching it automatically was ruled out: Strava's API terms (June 2026) allow an athlete's data to be shown only to that athlete, cap an unreviewed app at 10 athletes and need a paid subscription; scraping would need athletes' passwords. Both log dialogs and the self-log form have an optional "Strava aktivitātes saite" field. Stored as `{ section: "_strava", url }` in `log_data`, or `strava` on the `_self` object. `stravaUrlFrom()` (`app.js`) picks the link out of pasted "Share" text and accepts only strava.com / strava.app.link - it runs on save **and** on render, so use `stravaIconHtml(log)` for any new place that shows an execution. Anything else in the field blocks the save with an alert.
 
+### A click outside a changed dialog asks first (2026-12-05)
+
+The app-wide backdrop-click handler (top of `app.js`) closes a dialog silently only while nothing in it was changed; otherwise `keepDialogTyping()` confirms. `dialog.dataset.dirty` is set by any input/change inside it and by the buttons in `DIALOG_EDIT_BUTTONS` - **a new button that changes a dialog's contents without an input event belongs in that list**. A dialog that stays open after a successful save must delete the flag itself. "Atcelt"/Esc ask only in the log dialog.
+
