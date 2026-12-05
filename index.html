@@ -47,7 +47,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=1033" />
+    <link rel="stylesheet" href="styles.css?v=1036" />
   </head>
   <body>
     <div id="authView">
@@ -1107,10 +1107,9 @@
 
     <dialog class="session-dialog" id="resetPasswordDialog">
       <form method="dialog">
-        <div class="dialog-header">
-          <h2>Mainīt paroli</h2>
-        </div>
-        <p id="resetPwAthleteName" class="muted" style="margin:0 0 4px"></p>
+        <p class="muted" style="margin:0 0 4px">Sportists: <strong id="resetPwAthleteName"></strong></p>
+        <p class="muted" style="margin:0 0 4px">Lietotājvārds: <strong id="resetPwUsername"></strong></p>
+        <button class="primary-action reset-pw-btn" id="generatePwBtn" type="button">Ģenerēt</button>
         <label>
           Jaunā parole
           <span class="pw-wrapper">
@@ -1118,12 +1117,11 @@
             <button id="toggleResetPw" class="pw-toggle" type="button" aria-label="Rādīt/slēpt paroli">👁️</button>
           </span>
         </label>
-        <button id="copyResetPwBtn" class="secondary-action" type="button" style="width:100%">📋 Kopēt</button>
+        <button id="copyResetPwBtn" class="secondary-action reset-pw-btn" type="button">📋 Kopēt</button>
         <span id="copyResetPwFeedback" style="display:none;color:#16a34a;font-size:0.85rem;margin-top:-8px">Nokopēts!</span>
         <div id="resetPwError" class="auth-error" hidden></div>
         <div class="dialog-actions" style="justify-content:flex-end">
-          <button value="cancel" type="submit">Aizvērt</button>
-          <button class="primary-action" id="generatePwBtn" type="button">Ģenerēt</button>
+          <button class="cancel-action" value="cancel" type="submit">Aizvērt</button>
         </div>
       </form>
     </dialog>
@@ -1149,11 +1147,11 @@
     <script src="panels/interval-history.js?v=12" defer></script>
     <script src="panels/diary.js?v=20" defer></script>
     <script src="panels/records.js?v=21" defer></script>
-    <script src="panels/admin.js?v=2" defer></script>
+    <script src="panels/admin.js?v=4" defer></script>
     <script src="panels/weekly-review.js?v=2" defer></script>
     <script src="panels/ruffier-test.js?v=20" defer></script>
     <script src="panels/lactate-test.js?v=20" defer></script>
-    <script src="panels/self-log.js?v=16" defer></script>
-    <script src="app.js?v=259" defer></script>
+    <script src="panels/self-log.js?v=17" defer></script>
+    <script src="app.js?v=261" defer></script>
   </body>
 </html>

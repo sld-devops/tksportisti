@@ -37,6 +37,26 @@ function updateGeneratedUsername() {
   }
 }
 
+// The ready-to-send message the "Kopēt" buttons put on the clipboard.
+function credentialsMessage(username, password) {
+  return `Sveiki! Tavs lietotāja profils ir izveidots, vari ienākt portālā ar šo lietotājvārdu un paroli.
+
+Portāls: ${NOTIFY_APP_URL}
+Lietotājvārds: ${username}
+Parole: ${password}
+
+Paroli vari uzreiz nomainīt pret vieglāk iegaumējamu: poga "Mainīt paroli" portāla augšā.`;
+}
+
+// Usernames are not stored in the profile. This repeats what the create-user
+// function builds from the name; reset-password returns the real one once its
+// new version is deployed, and that wins.
+function usernameFromFullName(fullName) {
+  return (fullName || "").trim().split(/\s+/)
+    .map((part) => part.split("").map((c) => DIACRITICS[c] ?? c).join("").toLowerCase())
+    .join(".");
+}
+
 const createUserDialog = document.getElementById("createUserDialog");
 const createUserBtn = document.getElementById("createUserBtn");
 const saveNewUserBtn = document.getElementById("saveNewUserBtn");
@@ -105,8 +125,7 @@ saveNewUserBtn?.addEventListener("click", async () => {
     createUserResult.hidden = false;
 
     document.getElementById("copyUserCredsBtn")?.addEventListener("click", () => {
-      const text = `Lietotājvārds: ${result.username}\nParole: ${result.password}`;
-      navigator.clipboard.writeText(text);
+      navigator.clipboard.writeText(credentialsMessage(result.username, result.password));
       const fb = document.getElementById("copyFeedback");
       if (fb) fb.style.display = "inline";
     });
@@ -145,7 +164,7 @@ function renderAdminAthleteList() {
   container.innerHTML = `
     <div class="admin-athlete-list">
       <h3 class="admin-athlete-list-title">Sportistu saraksts</h3>
-      ${athletes
+      ${athletesInListOrder()
         .filter(a => a.id !== currentUserId)
         .map(a => `
           <div class="admin-athlete-row">
@@ -177,6 +196,8 @@ function renderAdminAthleteList() {
       const athleteId = btn.dataset.athleteId;
       const athleteName = btn.dataset.athleteName;
       document.getElementById("resetPwAthleteName").textContent = athleteName;
+      pendingResetUsername = usernameFromFullName(athleteName);
+      document.getElementById("resetPwUsername").textContent = pendingResetUsername;
       document.getElementById("resetPwInput").value = "";
       document.getElementById("resetPwError").hidden = true;
       document.getElementById("copyResetPwFeedback").style.display = "none";
@@ -244,6 +265,7 @@ const resetPwError = document.getElementById("resetPwError");
 const copyResetPwBtn = document.getElementById("copyResetPwBtn");
 const copyResetPwFeedback = document.getElementById("copyResetPwFeedback");
 let pendingResetUserId = null;
+let pendingResetUsername = "";
 
 generatePwBtn?.addEventListener("click", async () => {
   if (!pendingResetUserId) return;
@@ -275,6 +297,10 @@ generatePwBtn?.addEventListener("click", async () => {
     }
 
     resetPwInput.value = result.password;
+    if (result.username) {
+      pendingResetUsername = result.username;
+      document.getElementById("resetPwUsername").textContent = result.username;
+    }
     generatePwBtn.textContent = "✔ Ģenerēts";
   } catch (e) {
     resetPwError.textContent = e instanceof Error ? e.message : "Nezināma kļūda";
@@ -287,7 +313,7 @@ generatePwBtn?.addEventListener("click", async () => {
 copyResetPwBtn?.addEventListener("click", () => {
   const pw = resetPwInput.value;
   if (!pw) return;
-  navigator.clipboard.writeText(pw);
+  navigator.clipboard.writeText(credentialsMessage(pendingResetUsername, pw));
   copyResetPwFeedback.style.display = "inline";
 });
 

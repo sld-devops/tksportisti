@@ -60,7 +60,7 @@ Deno.serve(async (req: Request) => {
 
     const password = generatePassword();
 
-    const { error: updateError } = await supabase.auth.admin.updateUserById(
+    const { data: updated, error: updateError } = await supabase.auth.admin.updateUserById(
       userId,
       { password },
     );
@@ -71,7 +71,10 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    return new Response(JSON.stringify({ success: true, password }), {
+    // The login name is the part before "@" in the synthetic e-mail address.
+    const username = updated?.user?.email?.split("@")[0] ?? "";
+
+    return new Response(JSON.stringify({ success: true, password, username }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });

@@ -129,6 +129,7 @@ function renderSelfLogForm(dateStr) {
       ${selfLogRatingHtml(existing?.feeling || "")}
       <div class="self-log-field-label">Komentārs</div>
       <textarea class="self-log-comment inline-comment" rows="2" placeholder="Sportista komentārs...">${escapeHtml(existing?.notes || "")}</textarea>
+      ${logStravaFieldHtml(d.strava)}
       ${logQuestionCheckboxHtml(!!d.q)}
       <div class="self-log-form-actions">
         <button class="add-day-button self-log-save-btn" data-self-log-save="${dateStr}" type="button">Saglabāt</button>
@@ -180,6 +181,7 @@ function renderSelfLogCard(log, dayCommentTaken) {
       <div class="self-log-head">${todBadge}<span class="self-log-badge">📝 Sportista ieraksts</span></div>
       <span class="plan-type-badge">${icon}</span>
       <div class="self-log-frame">
+        ${stravaIconHtml(log)}
         <h3>${escapeHtml(displayTitle(title))}</h3>
         <div class="self-log-text-view">
           ${textHtml}
@@ -221,6 +223,14 @@ async function saveSelfLogForm() {
     return;
   }
 
+  const stravaText = form.querySelector("#logStrava")?.value.trim() || "";
+  const strava = stravaUrlFrom(stravaText);
+  if (stravaText && !strava) {
+    alert(STRAVA_BAD_LINK_MSG);
+    form.querySelector("#logStrava").focus();
+    return;
+  }
+
   const saveBtn = form.querySelector("[data-self-log-save]");
   if (saveBtn) saveBtn.disabled = true;
   const oldId = selfLogEditingId;
@@ -234,7 +244,7 @@ async function saveSelfLogForm() {
       athlete_id: athleteId,
       date: dateStr,
       activity_type: getActivityType(title),
-      log_data: [{ section: SELF_LOG_SECTION, title, icon: emojiOnlyIcon(badgeForTitle(title)), tod, text, ...(asksQuestion ? { q: true } : {}) }],
+      log_data: [{ section: SELF_LOG_SECTION, title, icon: emojiOnlyIcon(badgeForTitle(title)), tod, text, ...(asksQuestion ? { q: true } : {}), ...(strava ? { strava } : {}) }],
       feeling,
       feeling_tags: null,
       notes,

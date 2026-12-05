@@ -4484,17 +4484,30 @@ label {
   overflow: auto;
 }
 
+/* Not border-collapse: the sticky name column and header row lose their shared
+   lines that way (lines vanished here and there, 2026-12-05). Each cell draws its
+   own right and bottom line; the first row and column add the top and left. */
 .weekly-review-table {
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   width: 100%;
 }
 
 .weekly-review-table th,
 .weekly-review-table td {
-  border: 2px solid var(--ink);
+  border: 0 solid var(--ink);
+  border-bottom-width: 2px;
+  border-right-width: 2px;
   padding: 3px 10px;
   text-align: center;
   white-space: nowrap;
+}
+
+.weekly-review-table thead th {
+  border-top-width: 2px;
+}
+.weekly-review-table tr > :first-child {
+  border-left-width: 2px;
 }
 
 .weekly-review-table thead th {
@@ -9420,3 +9433,22 @@ input.needs-value {
   padding: 2px 7px;
   top: -9px;
 }
+
+/* Strava activity link: a small orange mark in the corner of an execution */
+.log-card.log-inline:has(> .strava-link),
+.session-card.self-log-card .self-log-frame:has(> .strava-link) { position: relative; padding-top: 32px; }
+.strava-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 7px; background: #fc4c02;
+}
+.strava-link svg { width: 18px; height: 18px; fill: #fff; }
+.strava-link .strava-low { opacity: 0.6; }
+.log-card.log-inline > .strava-link,
+.self-log-frame > .strava-link { position: absolute; top: 4px; right: 4px; }
+.month-plan-full > .strava-link { margin: 2px 0; }
+#logFormContent .log-strava-row { margin-top: 10px; }
+.self-log-form .log-strava-row { font-size: 0.78rem; }
+.self-log-form .log-strava-row input { width: 100%; min-width: 0; box-sizing: border-box; }
+
+/* Password reset dialog: both buttons only as wide as their words */
+#resetPasswordDialog .reset-pw-btn { width: fit-content; justify-self: start; align-self: flex-start; }

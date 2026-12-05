@@ -1280,6 +1280,13 @@ const lastWeekDone = {};
 const nextWeekDone = {};
 let weekDoneCommitQueued = false;
 
+// The order athletes are listed in, everywhere a coach picks one: as loaded
+// (by name), with the test account last.
+function athletesInListOrder() {
+  return athletes.filter((a) => a.full_name !== TEST_ATHLETE_NAME)
+    .concat(athletes.filter((a) => a.full_name === TEST_ATHLETE_NAME));
+}
+
 function renderAthleteDropdown() {
   const trigger = document.getElementById("dropdownTrigger");
   const list = document.getElementById("dropdownList");
@@ -1380,8 +1387,7 @@ function renderAthleteDropdown() {
     `</span></div>`;
 
   // The test account always sits last, under a thin line after the real athletes.
-  const listAthletes = athletes.filter((a) => a.full_name !== TEST_ATHLETE_NAME)
-    .concat(athletes.filter((a) => a.full_name === TEST_ATHLETE_NAME));
+  const listAthletes = athletesInListOrder();
   const firstTestIdx = listAthletes.findIndex((a) => a.full_name === TEST_ATHLETE_NAME);
 
   list.innerHTML = weekHeader + listAthletes
@@ -2351,6 +2357,44 @@ function execCoachNoteHtml(log) {
   return note ? `<div class="log-notes">${escapeHtml(note)}</div>` : "";
 }
 
+// The link to one Strava activity, pasted by the athlete (Strava's rules rule out
+// fetching it automatically). Stored as a { section: "_strava", url } bookkeeping
+// entry in log_data, or `strava` on the self-log object - no new column.
+// "Share" in the Strava app copies a sentence with the link in it, so the link is
+// picked out of the text; only real Strava addresses are ever accepted.
+function stravaUrlFrom(text) {
+  for (const word of String(text || "").split(/\s+/)) {
+    const candidate = word.replace(/^[("']+|[)"'.,;!]+$/g, "");
+    if (!/strava/i.test(candidate)) continue;
+    try {
+      const url = new URL(/^https?:\/\//i.test(candidate) ? candidate : "https://" + candidate);
+      const host = url.hostname.toLowerCase();
+      if ((host === "strava.com" || host.endsWith(".strava.com") || host === "strava.app.link") && url.pathname !== "/") {
+        url.protocol = "https:";
+        return url.href;
+      }
+    } catch (e) { /* not an address - try the next word */ }
+  }
+  return "";
+}
+
+const STRAVA_BAD_LINK_MSG = "Šī nav Strava saite. Iekopē saiti no Strava (Share → Copy link) vai atstāj lauciņu tukšu.";
+
+function loggedStrava(log) {
+  const entry = (log?.log_data || []).find((e) => e && (e.strava || e.section === "_strava"));
+  return stravaUrlFrom(entry?.strava || entry?.url || "");
+}
+
+function stravaIconHtml(log) {
+  const url = loggedStrava(log);
+  if (!url) return "";
+  return `<a class="strava-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" draggable="false" title="Atvērt Strava aktivitāti" aria-label="Atvērt Strava aktivitāti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2 3.5 15h4L10 10l2.5 5h4z"/><path class="strava-low" d="m16.5 15-2 3.9-2-3.9H9.6L14.5 23l4.9-8z"/></svg></a>`;
+}
+
+function logStravaFieldHtml(url) {
+  return `<label class="field-label log-strava-row">Strava aktivitātes saite (nav obligāta)<input type="text" id="logStrava" inputmode="url" autocomplete="off" placeholder="Iekopē saiti no Strava" value="${escapeHtml(url || "")}" /></label>`;
+}
+
 function logQuestionCheckboxHtml(checked) {
   return `<label class="checkbox-row log-question-row"><input type="checkbox" id="logQuestion" ${checked ? "checked" : ""} /> \u2753 Jautājums trenerim</label>`;
 }
@@ -2890,7 +2934,7 @@ function renderPlanCard(plan) {
   if (isCoach) {
     const isCopied = copiedItem?.kind === "plan" && copiedItem.planId === plan.id;
     const logBlock = planLog
-      ? `<div class="log-card log-inline">${loggedTodNoteHtml(planLog, plan)}${planLogData.length ? renderLogEntryLines(planLogData, paceBoundsMap, plannedIntervalCount, plan.details, false, "week") : ""}${feelingBadge}${planLogNotes}${questionBlockHtml(planLog)}${execCoachNoteHtml(planLog)}</div>`
+      ? `<div class="log-card log-inline">${stravaIconHtml(planLog)}${loggedTodNoteHtml(planLog, plan)}${planLogData.length ? renderLogEntryLines(planLogData, paceBoundsMap, plannedIntervalCount, plan.details, false, "week") : ""}${feelingBadge}${planLogNotes}${questionBlockHtml(planLog)}${execCoachNoteHtml(planLog)}</div>`
       : "";
 
     return `
@@ -2909,7 +2953,7 @@ function renderPlanCard(plan) {
   const logActions = planLog ? `<div class="log-actions"><button class="edit-log-btn icon-action-btn" data-log-plan="${plan.id}" type="button" title="Rediģēt">✏️</button><button class="log-delete-btn icon-action-btn is-delete" data-delete-log="${planLog.id}" type="button" title="Dzēst">✕</button></div>` : "";
 
   const logBlock = planLog
-    ? `<div class="log-card log-inline">${loggedTodNoteHtml(planLog, plan)}${planLogData.length ? renderLogEntryLines(planLogData, paceBoundsMap, plannedIntervalCount, plan.details, false, "week") : ""}${feelingBadge}${planLogNotes}${questionBlockHtml(planLog)}${execCoachNoteHtml(planLog)}</div>`
+    ? `<div class="log-card log-inline">${stravaIconHtml(planLog)}${loggedTodNoteHtml(planLog, plan)}${planLogData.length ? renderLogEntryLines(planLogData, paceBoundsMap, plannedIntervalCount, plan.details, false, "week") : ""}${feelingBadge}${planLogNotes}${questionBlockHtml(planLog)}${execCoachNoteHtml(planLog)}</div>`
     : `<button class="add-day-button log-plan-button" data-log-plan="${plan.id}" type="button">IERAKSTĪT IZPILDI</button>`;
 
   return `
@@ -3680,6 +3724,7 @@ function renderMonthViewInline() {
           <div class="month-plan-full">
             ${selfTitleHtml}
             <div class="month-self-log-note">📝 Sportista ieraksts</div>
+            ${stravaIconHtml(l)}
             ${lines.map((t) => `<div>${escapeHtml(t)}</div>`).join("")}
             ${feelingBadge}
             ${logNotes}
@@ -3698,6 +3743,7 @@ function renderMonthViewInline() {
           </div>
           <div class="month-plan-full">
             ${titleHtml}
+            ${stravaIconHtml(l)}
             ${renderLogEntryLines(logData, paceBoundsMap, plannedIntervalCount, plan?.details, true, "month")}
             ${feelingBadge}
             ${logNotes}
@@ -5298,6 +5344,7 @@ calendarGrid.addEventListener("click", async (event) => {
 
 // --- Month view expandable restriction/health text, and tap-a-training-to-reveal-full-plan ---
 document.addEventListener("click", (e) => {
+  if (e.target.closest("a")) return;
   const el = e.target.closest(".month-restriction-text, .month-health-text, .month-comment-text, .month-plan-full .log-notes, .month-plan");
   if (el) el.classList.toggle("expanded");
 });
@@ -5314,7 +5361,7 @@ function getDropDay(target) {
 
 document.addEventListener("pointerdown", (e) => {
   const card = e.target.closest(".session-card.is-draggable");
-  if (!card || e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" || e.target.closest("button") || e.target.closest("[data-change-tod]")) return;
+  if (!card || e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" || e.target.closest("button, a") || e.target.closest("[data-change-tod]")) return;
   e.preventDefault();
   const planId = card.dataset.planId;
   if (!planId) return;
@@ -6137,6 +6184,14 @@ saveLogBtn.addEventListener("click", async () => {
   const planTitle = planTitleEl ? planTitleEl.textContent : "";
   const activityType = getActivityType(planTitle);
 
+  const stravaText = document.getElementById("logStrava")?.value.trim() || "";
+  const stravaUrl = stravaUrlFrom(stravaText);
+  if (stravaText && !stravaUrl) {
+    alert(STRAVA_BAD_LINK_MSG);
+    document.getElementById("logStrava").focus();
+    return;
+  }
+
   // One save at a time: since the new row is written before the old one goes, a
   // double tap would otherwise leave two rows behind.
   if (saveLogBtn.disabled) return;
@@ -6185,6 +6240,7 @@ saveLogBtn.addEventListener("click", async () => {
     if (doneTod && !entries.length) entries.push({ section: "_tod", tod: doneTod });
     const asksQuestion = !!document.getElementById("logQuestion")?.checked;
     if (asksQuestion) entries.push({ section: "_q" });
+    if (stravaUrl) entries.push({ section: "_strava", url: stravaUrl });
     if (logDialogPlanId) {
       // Looked up straight from the database (not the in-memory `logEntries`
       // array, which is scoped to whatever week is currently loaded and can
@@ -6641,6 +6697,7 @@ function openPlanLogDialog(planId) {
   html += `<div class="dlg-card log-extra-card">`;
   html += getRatingHtml(plan.title, plan.custom_icon);
   html += `<div class="comment-label">Papildus komentāri un piezīmes par treniņa norisi</div><textarea class="inline-comment" id="logAthleteComment" rows="5"></textarea>`;
+  html += logStravaFieldHtml(loggedStrava(existingLog));
   html += logQuestionCheckboxHtml(loggedQuestion(existingLog));
   html += `</div>`;
   logFormContent.innerHTML = html;
@@ -6790,6 +6847,7 @@ function openLogDialog(dateStr) {
   html += `<div class="dlg-card log-extra-card">`;
   html += getRatingHtml(dayPlans[0].title, dayPlans[0].custom_icon);
   html += `<div class="comment-label">Papildus komentāri un piezīmes par treniņa norisi</div><textarea class="inline-comment" id="logAthleteComment" rows="5"></textarea>`;
+  html += logStravaFieldHtml(loggedStrava(existingLog));
   html += logQuestionCheckboxHtml(loggedQuestion(existingLog));
   html += `</div>`;
   logFormContent.innerHTML = html;

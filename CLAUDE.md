@@ -957,3 +957,8 @@ The clickable day-part badge on a coach's card (`.tod-badge.tod-change`) is a li
 ### The manual (`pamaciba.html`) has the portal's look (2026-11-21)
 
 Same snow photo (`images/bg-snow.jpg`, fixed), a dark strip behind the title, glass cards (`nav.toc`, `section`), links in `--btn-ink` dark green-grey (not red), and `.btn` - the pill that names a button inside the text - is drawn like a real portal glass button. The page is standalone (its own `<style>`), so it does not pick up `styles.css`; a change to the portal's button look has to be copied into it by hand.
+
+### The Strava activity link is pasted by the athlete (2026-12-05)
+
+Fetching it automatically was ruled out: Strava's API terms (June 2026) allow an athlete's data to be shown only to that athlete, cap an unreviewed app at 10 athletes and need a paid subscription; scraping would need athletes' passwords. Both log dialogs and the self-log form have an optional "Strava aktivitātes saite" field. Stored as `{ section: "_strava", url }` in `log_data`, or `strava` on the `_self` object. `stravaUrlFrom()` (`app.js`) picks the link out of pasted "Share" text and accepts only strava.com / strava.app.link - it runs on save **and** on render, so use `stravaIconHtml(log)` for any new place that shows an execution. Anything else in the field blocks the save with an alert.
+
