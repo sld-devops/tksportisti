@@ -6625,6 +6625,15 @@ textarea:disabled {
     padding-left: 2px;
     padding-right: 2px;
     font-size: 0.85rem;
+    min-width: 0;
+  }
+
+  /* The delete cross has to fit its 24px column, not push past the row. */
+  .lactate-step-row .icon-action-btn {
+    min-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    width: 24px;
   }
 }
 
@@ -7081,6 +7090,7 @@ body.is-dragging .session-card.is-draggable {
   display: inline-block;
   position: relative;
   width: 100%;
+  max-width: 190px; /* a date is ~10 characters, not a whole column */
 }
 
 .dp-display {
@@ -9032,8 +9042,8 @@ input.needs-value {
 }
 .dlg-card,
 #logDialog .log-plan-block,
-#logDialog #logFormContent > .log-tod-picker,
-#logDialog #logFormContent > label.field-label {
+#logDialog #logFormContent .log-tod-picker,
+#logDialog #logFormContent label.field-label {
   background: linear-gradient(180deg, #ffffff 0%, #f1f4f8 100%);
   border: 1px solid #b4bcc7;
   border-radius: 10px;
@@ -9456,3 +9466,62 @@ input.needs-value {
 
 /* Password reset dialog: both buttons only as wide as their words */
 #resetPasswordDialog .reset-pw-btn { width: fit-content; justify-self: start; align-self: flex-start; }
+
+/* Log dialog: wider on a big screen - the execution data (date, day part,
+   intervals) on the left and the feeling / comment / question / Strava card
+   beside it (owner, 2026-12-06). */
+#logDialog #logFormContent .log-main-col { display: grid; gap: 10px; min-width: 0; align-content: start; }
+@media (min-width: 900px) {
+  #logDialog { max-width: 760px; }
+  #logDialog #logFormContent {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+/* Both columns of the log dialog end at the same height: the left one's last
+   card takes up whatever room the right one needs. */
+@media (min-width: 900px) {
+  #logDialog #logFormContent { align-items: stretch; }
+  #logDialog #logFormContent .log-main-col { display: flex; flex-direction: column; }
+  #logDialog #logFormContent .log-main-col > .log-plan-block:last-child { flex: 1 1 auto; }
+}
+#logDialog #logFormContent .log-main-col > .log-plan-block { margin-bottom: 0; }
+/* "Reizes" holds at most three digits. */
+#logFormContent .field-grid-3 input.log-actual-reps, #logFormContent .log-actual-reps { width: 4.5em; max-width: 100%; }
+/* Log dialog: the 1-8 feeling scale always sits on one row, and the repeat box
+   takes only the room it needs, leaving the two time boxes the rest. */
+#logFormContent .feeling-scale { flex-wrap: nowrap; gap: 4px; }
+#logFormContent .feeling-num { flex: 1 1 0; width: auto; min-width: 0; max-width: 40px; }
+@media (min-width: 561px) {
+  #logFormContent .field-grid-3:has(.log-range-from) { grid-template-columns: 1fr 1fr 4.5em; }
+}
+/* Phone: "Reizes" fits its 56px column, and the three day-part choices stand one under another. */
+@media (max-width: 560px) {
+  #logFormContent .field-grid-3 input.log-actual-reps, #logFormContent .log-actual-reps { width: 100%; }
+  #logFormContent .tod-radio-group { flex-direction: column; align-items: flex-start; }
+}
+/* "Jautājums trenerim" sits inside the comment box, bottom-left; the box keeps
+   its writing room because it has the same height again as padding underneath. */
+#logFormContent .log-comment-wrap { position: relative; }
+#logFormContent .log-comment-wrap textarea { padding-bottom: 42px; }
+#logFormContent .log-comment-wrap .log-question-row {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  margin: 0;
+}
+
+/* Phones: the edit-training dialog's cards must fit the screen (found by
+   tools/layout-check.mjs - at 320px they stuck out 9px and the fields inside
+   overlapped). One column of cards, the fields wrapping by themselves. */
+@media (max-width: 999px) {
+  #editPlanDialog form { grid-template-columns: minmax(0, 1fr); }
+  #editPlanDialog form > * { min-width: 0; }
+  #editPlanDialog .field-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+  #editPlanDialog .field-grid input { min-width: 0; width: 100%; max-width: none; }
+  #editPlanDialog .dialog-actions { flex-wrap: wrap; gap: 8px; }
+}
+/* A date such as 6.12.2026. must fit its box on the narrowest phones. */
+@media (max-width: 360px) {
+  .dp-display { font-size: 0.9rem; padding-left: 8px; padding-right: 8px; }
+}

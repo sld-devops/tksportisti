@@ -290,13 +290,21 @@ function renderStats() {
     return;
   }
 
+  // A metric with nothing in the whole period gets no empty plot at all.
+  const shown = STATS_METRICS.filter((m) => data.some((d) => (d[m.key] || 0) > 0));
+  if (!shown.length) {
+    statsBar.innerHTML = tabsHtml + '<p class="muted" style="padding:12px 18px">Nav datu</p>';
+    attachStatsTabHandlers();
+    return;
+  }
+
   statsBar.innerHTML = `
     <div class="stats-chart">
       ${tabsHtml}
       ${buildStatsRangeHtml()}
       <div class="chart-facets" id="chartFacets" tabindex="0"
            role="group" aria-label="Paveiktās slodzes tendence pa rādītājiem">
-        ${STATS_METRICS.map((m, i) => buildFacetHtml(m, data, i === STATS_METRICS.length - 1)).join("")}
+        ${shown.map((m, i) => buildFacetHtml(m, data, i === shown.length - 1)).join("")}
         <div class="chart-crosshair" hidden></div>
         <div class="chart-tooltip" hidden role="status"></div>
       </div>
@@ -305,7 +313,7 @@ function renderStats() {
 
   attachStatsTabHandlers();
   attachStatsRangeHandlers();
-  attachStatsHover(data);
+  attachStatsHover(data, shown);
 }
 
 // #endregion
@@ -321,7 +329,7 @@ function renderStats() {
 // after they get called by some event (a mouse move) later on. This is how
 // this one call (attachStatsHover(data)) "preserves" its own private state,
 // which nothing outside it can touch.
-function attachStatsHover(data) {
+function attachStatsHover(data, metrics) {
   const wrap = document.getElementById("chartFacets");
   if (!wrap) return;
   const crosshair = wrap.querySelector(".chart-crosshair");
@@ -356,7 +364,7 @@ function attachStatsHover(data) {
     facets.forEach((facet, i) => {
       const dot = cursorDots[i];
       if (!dot) return;
-      const metric = STATS_METRICS[i];
+      const metric = metrics[i];
       const line = facet.querySelector(".chart-line");
       if (!line) { dot.setAttribute("cx", "-99"); return; }
       const max = Math.max(...data.map((row) => row[metric.key] || 0), 0);
@@ -374,7 +382,7 @@ function attachStatsHover(data) {
     head.className = "chart-tooltip-date";
     head.textContent = statsFullDateLabel(d);
     tooltip.appendChild(head);
-    STATS_METRICS.forEach((m) => {
+    metrics.forEach((m) => {
       const row = document.createElement("div");
       row.className = "chart-tooltip-row";
       const key = document.createElement("span");

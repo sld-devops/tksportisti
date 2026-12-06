@@ -1,0 +1,14 @@
+TOMA KOMASA SPORTISTU PORTĀLS: KAS IR JAUNS (06.12.2026.)
+
+SPORTISTIEM
+
+* Izpildes logā intervālu lodziņos blāvi redzams plānotais laiks (piemēram 32 un 35), bet bultiņas ▲▼ sāk no tā un maina laiku par 0,2 sekundēm.
+* Ja treneris intervālam norādījis tempu uz kilometru (piemēram 4:40/km), lodziņā tagad redzi un raksti tieši šo tempu, nevis pārrēķinātu laiku.
+* Izpildes logs datorā ir platāks: kreisajā pusē izpildes dati, labajā pašsajūta, komentārs, jautājums trenerim un Strava saite. Komentāra laukā sākumā ir trīs rindas, un tas pieaug līdzi tekstam. "Jautājums trenerim" ir pašā komentāra laukā.
+* Nedēļas laiki (kopējais, VFS/SFS, Velo, Eliptiskais) tiek rādīti noapaļoti līdz diviem cipariem aiz komata.
+* Telefonā salabots, ka rediģēšanas logā un Laktāta testā dažas pogas un lauki izkļuva ārpus ekrāna.
+
+TRENERIM
+
+* Statistikā vairs netiek rādīti tukši grafiki: ja rādītājam (piemēram Velo vai Eliptiskais) periodā nav neviena skaitļa, tā grafiks nav redzams.
+* Tāpat kā sportistam, izpildes logs un intervālu lodziņi strādā ar plānoto laiku vai tempu, kā tu to ierakstīji.

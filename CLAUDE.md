@@ -79,6 +79,8 @@ Downstream, the total is always `reps × laps`: `getPlannedIntervalBlocks()` rep
 
 ### Interval time boxes step themselves
 
+**Update 2026-12-06: a `mm:ss` target is pace per km and the box stays in pace per km.** `parsePaceBounds()` no longer scales it to the repeat length (`8x500m (4:45)` shows/steps/saves `4:45`, not `2:23`); the scaled bounds ride along as `bounds.alt` and `getPaceColor()` judges a value against whichever is nearer, so logs saved earlier as repeat times keep their colour. A bare-seconds target (`30-32`) is unchanged, and `"3:06/km"` typed into such a box still converts to repeat time on blur; in a pace box it just loses the `/km`. Anything below that says the middle/step is a repeat time for a `mm:ss` target is out of date.
+
 Every `[data-log-interval]` box carries its own ▲/▼ arrows (`attachIntervalStepper()`, added 2026-08-05) — one session is 20+ near-identical numbers typed by hand on a phone.
 
 - **The first press on an empty box drops in the exact middle of that box's planned range**, and only then. Nothing is shown before the athlete asks for it — that was the owner's explicit condition, so the box still reads as empty and can be typed into. Not a placeholder either.
@@ -233,6 +235,10 @@ Reported from a phone showing the desktop view (pinned to 1200px): "Paziņojumu 
 - **Short labels (`.label-short`) are used from 1041px to 1460px**, as on the phone layout (`Bibliotēka`, `Video`, `Lietošanas instrukcija`, `E-pasts`, `Dators`, `Sportists`); the ▾ is hidden below 1300px because it wrapped under the word. Nothing is clipped at 1100px and up.
 - **Don't "fix" this with `flex-wrap: wrap` on `.app-header`.** Tried and reverted the same day: it works at narrow widths, but on a wide screen the items no longer shrink, so the title and the buttons stop wrapping their own text and the right-hand group drops to a second row - the wide desktop screenshot changed. Short labels leave the wide layout pixel-identical (verified at 1779px).
 - The calendar in the pinned desktop view still shows 5 of 7 days with a sideways scroll until the sidebar is collapsed; the owner chose to leave that as it is.
+
+### `tools/layout-check.mjs` measures the phone layout (2026-12-06)
+
+`node tools/layout-check.mjs [scenario...] [--widths 360,390] [--css "..."]` stages a stubbed copy (nothing reaches Supabase), opens 19 scenarios (athlete/coach week, sidebar panels, stats, every dialog, login) in 320/360/390/414px iframes and reports things **sticking out** of the screen or their own card, **clipped text/values**, **overlapping controls** and **small tap targets**. Run it after any CSS/markup change that touches a phone screen; `--css` appends a rule to the staged copy, which both tries a fix and proves the check catches a breakage. Deliberately exempt: the closed phone drawer, collapsed panels, sideways-scrolling boxes, the eye button inside a password box. A dialog or its form scrolling sideways is **not** exempt. "small-tap-target" is information (the compact sidebar buttons are 25px high by design), not a failure. It measures; it cannot say whether something looks good. Not covered: real-phone quirks (address bar, keyboard), the coach builder, month view.
 
 ### Phone overflow pass (2026-11-14)
 

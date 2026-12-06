@@ -3409,10 +3409,12 @@ function renderWeekNumbers() {
 
   const s = weeklySummary || {};
   const runKm = s.run_km || "";
-  const runMin = s.run_min || "";
-  const vfsSfs = s.vfs_sfs_min || "";
-  const velo = s.velo_min || "";
-  const elipt = s.elipt_min || "";
+  // Hours are rounded to two decimals (7.1166666 -> 7.12), and a whole number loses its ".00" (3.00 -> 3); an empty box stays empty.
+  const hrs = (v) => (Number(v) > 0 ? String(Math.round(Number(v) * 100) / 100) : "");
+  const runMin = hrs(s.run_min);
+  const vfsSfs = hrs(s.vfs_sfs_min);
+  const velo = hrs(s.velo_min);
+  const elipt = hrs(s.elipt_min);
 
   box.innerHTML = `
     <p class="ws-caption">Šīs nedēļas (${weekRangeShort(currentWeekStart)}) paveiktais</p>
@@ -6590,7 +6592,7 @@ function openPlanLogDialog(planId) {
   logDialogDate = plan.date;
   logDialogPlanId = plan.id;
   const existingLog = logEntries.find((l) => l.plan_id === plan.id);
-  let html = "";
+  let html = `<div class="log-main-col">`;
   if (activeRole !== "coach") {
     html += `<label class="field-label">Izpildes datums (ir iespējams mainīt) <input type="date" id="logDatePicker" value="${plan.date}" /></label>`;
     // Preselected with the planned part of the day (or the one already logged),
@@ -6708,10 +6710,11 @@ function openPlanLogDialog(planId) {
   if (countLogRows(html) === rowsBefore) html += logFallbackMainRowHtml(plan);
   html += `</div>`;
 
+  html += `</div>`; // end of .log-main-col
   html += `<div class="dlg-card log-extra-card">`;
   html += getRatingHtml(plan.title, plan.custom_icon);
-  html += `<div class="comment-label">Papildus komentāri un piezīmes par treniņa norisi</div><textarea class="inline-comment" id="logAthleteComment" rows="5"></textarea>`;
-  html += logQuestionCheckboxHtml(loggedQuestion(existingLog));
+  html += `<div class="comment-label">Papildus komentāri un piezīmes par treniņa norisi</div><div class="log-comment-wrap"><textarea class="inline-comment" id="logAthleteComment" rows="3"></textarea>`;
+  html += logQuestionCheckboxHtml(loggedQuestion(existingLog)) + `</div>`;
   html += logStravaFieldHtml(loggedStrava(existingLog));
   html += `</div>`;
   logFormContent.innerHTML = html;
@@ -6746,6 +6749,15 @@ function openPlanLogDialog(planId) {
     datePicker.addEventListener("change", () => { logDialogDate = datePicker.value; });
   }
   logDialog.showModal();
+  wireLogCommentGrow();
+}
+
+// The log dialog's comment box starts at 3 rows and grows with its text.
+function wireLogCommentGrow() {
+  const ta = document.getElementById("logAthleteComment");
+  if (!ta) return;
+  ta.addEventListener("input", () => growCommentBox(ta));
+  growCommentBox(ta);
 }
 
 function openLogDialog(dateStr) {
@@ -6760,7 +6772,7 @@ function openLogDialog(dateStr) {
     logDialog.showModal();
     return;
   }
-  let html = "";
+  let html = `<div class="log-main-col">`;
   dayPlans.forEach((plan) => {
     html += `<div class="log-plan-block"><h3>${displayTitle(plan.title)}</h3>`;
     const lines = (plan.details || "").split("\n");
@@ -6858,10 +6870,11 @@ function openLogDialog(dateStr) {
     html += `</div>`;
   });
 
+  html += `</div>`; // end of .log-main-col
   html += `<div class="dlg-card log-extra-card">`;
   html += getRatingHtml(dayPlans[0].title, dayPlans[0].custom_icon);
-  html += `<div class="comment-label">Papildus komentāri un piezīmes par treniņa norisi</div><textarea class="inline-comment" id="logAthleteComment" rows="5"></textarea>`;
-  html += logQuestionCheckboxHtml(loggedQuestion(existingLog));
+  html += `<div class="comment-label">Papildus komentāri un piezīmes par treniņa norisi</div><div class="log-comment-wrap"><textarea class="inline-comment" id="logAthleteComment" rows="3"></textarea>`;
+  html += logQuestionCheckboxHtml(loggedQuestion(existingLog)) + `</div>`;
   html += logStravaFieldHtml(loggedStrava(existingLog));
   html += `</div>`;
   logFormContent.innerHTML = html;
@@ -6892,6 +6905,7 @@ function openLogDialog(dateStr) {
 
   attachIntervalPaceValidation();
   logDialog.showModal();
+  wireLogCommentGrow();
 }
 
 function extractDuration(line) {
@@ -6972,21 +6986,22 @@ function parsePaceBounds(paceStr, distanceMeters) {
   if (!paceStr) return null;
   let s = paceStr.trim().replace(/\s*\/\s*km\s*$/i, "").replace(/\s*(sek|sec|s)\s*$/i, "").trim();
   let minTotal, maxTotal;
+  let isClock = false;
   if (s.includes(":")) {
-    // Written as minutes:seconds, this is a pace per kilometre, not a literal
-    // duration for the rep - "4:00-4:05" on a 400m repeat means run 400m at
-    // that km-pace (~1:36-1:37), not "take 4 minutes over 400m". A distance
-    // in metres scales the parsed km-pace down to the actual rep length; with
-    // none given (or a 1000m/1km rep, where the two are the same number) the
-    // value passes through unscaled, same as before this existed.
-    const scale = distanceMeters > 0 ? distanceMeters / 1000 : 1;
+    // Written as minutes:seconds, this is a pace per kilometre ("4:45" on a
+    // 500m repeat), and the box keeps that same pace-per-km format: the
+    // athlete types, steps and sees 4:45, not the 2:23 the repeat would take
+    // (changed 2026-12-06). Logs saved before that hold the repeat time, so
+    // the scaled bounds ride along as `alt` and getPaceColor() judges a value
+    // against whichever of the two it is nearer to.
+    isClock = true;
     const range = s.match(/^(\d+):(\d+)-(\d+):(\d+)$/);
     if (range) {
-      minTotal = (+range[1] * 60 + +range[2]) * scale;
-      maxTotal = (+range[3] * 60 + +range[4]) * scale;
+      minTotal = +range[1] * 60 + +range[2];
+      maxTotal = +range[3] * 60 + +range[4];
     } else {
       const single = s.match(/^(\d+):(\d+)$/);
-      if (single) minTotal = maxTotal = (+single[1] * 60 + +single[2]) * scale;
+      if (single) minTotal = maxTotal = +single[1] * 60 + +single[2];
     }
   } else {
     const range = s.match(/^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/);
@@ -6999,24 +7014,32 @@ function parsePaceBounds(paceStr, distanceMeters) {
     }
   }
   if (minTotal === undefined) return null;
-  const center = (minTotal + maxTotal) / 2;
-  const warnOff = Math.max(1, Math.round(center * 0.03), Math.ceil((maxTotal - minTotal) / 2));
-  let greenMin, greenMax;
-  if (minTotal !== maxTotal) {
-    greenMin = minTotal;
-    greenMax = maxTotal;
-  } else {
-    const greenOff = Math.max(1, Math.round(center * 0.015));
-    greenMin = center - greenOff;
-    greenMax = center + greenOff;
-  }
-  return {
-    min: secToPace(Math.max(0, greenMin)),
-    max: secToPace(Math.max(0, greenMax)),
-    warnBelow: secToPace(Math.max(0, center - warnOff)),
-    warnAbove: secToPace(center + warnOff),
-    isRange: minTotal !== maxTotal
+  const build = (lo, hi) => {
+    const center = (lo + hi) / 2;
+    const warnOff = Math.max(1, Math.round(center * 0.03), Math.ceil((hi - lo) / 2));
+    let greenMin, greenMax;
+    if (lo !== hi) {
+      greenMin = lo;
+      greenMax = hi;
+    } else {
+      const greenOff = Math.max(1, Math.round(center * 0.015));
+      greenMin = center - greenOff;
+      greenMax = center + greenOff;
+    }
+    return {
+      min: secToPace(Math.max(0, greenMin)),
+      max: secToPace(Math.max(0, greenMax)),
+      warnBelow: secToPace(Math.max(0, center - warnOff)),
+      warnAbove: secToPace(center + warnOff),
+      isRange: lo !== hi
+    };
   };
+  const result = build(minTotal, maxTotal);
+  if (isClock && distanceMeters > 0 && distanceMeters !== 1000) {
+    const scale = distanceMeters / 1000;
+    result.alt = build(minTotal * scale, maxTotal * scale);
+  }
+  return result;
 }
 function paceLt(a, b) {
   return (a.m * 60 + a.s) < (b.m * 60 + b.s);
@@ -7032,6 +7055,11 @@ function parseAthleteInput(str) {
 }
 function getPaceColor(athlete, bounds) {
   if (!athlete || !bounds) return "";
+  if (bounds.alt) {
+    const mid = (b) => (b.warnBelow.m * 60 + b.warnBelow.s + b.warnAbove.m * 60 + b.warnAbove.s) / 2;
+    const a = athlete.m * 60 + athlete.s;
+    if (Math.abs(a - mid(bounds.alt)) < Math.abs(a - mid(bounds))) bounds = bounds.alt;
+  }
   if (paceLt(athlete, bounds.warnBelow)) return "fast";
   if (paceLt(bounds.warnAbove, athlete)) return "slow";
   if (!paceLt(athlete, bounds.min) && !paceLt(bounds.max, athlete)) return "good";
@@ -7193,7 +7221,7 @@ function attachIntervalStepper(inp, targetStr, distanceMeters) {
     // A target written as minutes:seconds (3:20-3:25 for 1000m intervals) steps
     // by half a second too, same as the bare-seconds boxes - written as "3:20.5".
     const useClock = !!liveTarget && liveTarget.indexOf(":") > -1;
-    const stepBy = useClock ? 0.5 : INTERVAL_STEP_SECONDS;
+    const stepBy = useClock ? 1 : INTERVAL_STEP_SECONDS;
     const middle = intervalTargetMiddle(liveTarget, liveDistance);
 
     const cur = parseAthleteInput(inp.value);
@@ -7202,6 +7230,11 @@ function attachIntervalStepper(inp, targetStr, distanceMeters) {
       total = cur.m * 60 + cur.s + dir * stepBy;
     } else if (inp.value.trim()) {
       return; // Something unreadable is typed in there - don't overwrite it.
+    } else if (parseAthleteInput(inp.placeholder)) {
+      // The faint hint in the empty box ("32") is the starting value, so the
+      // first press moves from it by one step (32 -> 32.2), not to the middle.
+      const ph = parseAthleteInput(inp.placeholder);
+      total = ph.m * 60 + ph.s + dir * stepBy;
     } else if (middle !== null) {
       total = middle; // First press starts at the middle itself, not middle ± step.
     } else {
@@ -7245,10 +7278,16 @@ function attachIntervalStepper(inp, targetStr, distanceMeters) {
   // as step() above.
   inp.addEventListener("blur", () => {
     const liveDistance = inp.dataset.targetDist ? parseDistanceMeters(inp.dataset.targetDist) : distanceMeters;
-    const totalSec = resolvePaceKmEntry(inp.value, liveDistance);
-    if (totalSec === null) return;
     const liveTarget = inp.dataset.targetPace || targetStr;
     const useClock = !!liveTarget && liveTarget.indexOf(":") > -1;
+    if (useClock) {
+      // The box is in pace per km already: "4:45/km" just loses its suffix.
+      const same = inp.value.trim().match(/^(\d+:\d+(?:\.\d+)?)\s*\/?\s*km$/i);
+      if (same) inp.value = same[1];
+      return;
+    }
+    const totalSec = resolvePaceKmEntry(inp.value, liveDistance);
+    if (totalSec === null) return;
     inp.value = formatIntervalStep(totalSec, useClock);
     inp.dispatchEvent(new Event("input", { bubbles: true }));
   });
@@ -7281,6 +7320,15 @@ function attachIntervalPaceValidation() {
       if (extraDist) inp.dataset.targetDist = extraDist;
       const ownDistanceMeters = inp.dataset.targetDist ? parseDistanceMeters(inp.dataset.targetDist) : sectionDistanceMeters;
       const bounds = own ? parsePaceBounds(own, ownDistanceMeters) : sectionBounds;
+      // The planned value as a faint hint in the empty box ("32-35" gives "32"
+      // in No and "35" in Līdz) - it is only a placeholder, the box stays empty.
+      const hintTarget = (own || paceStr || "").replace(/\s*\/\s*km\s*$/i, "").replace(/\s*(sek|sec|s)\s*$/i, "").trim();
+      if (hintTarget && !inp.placeholder) {
+        const parts = hintTarget.match(/^(\d+(?::\d+)?(?:\.\d+)?)\s*-\s*(\d+(?::\d+)?(?:\.\d+)?)$/);
+        if (parts && inp.classList.contains("log-range-from")) inp.placeholder = parts[1];
+        else if (parts && inp.classList.contains("log-range-to")) inp.placeholder = parts[2];
+        else inp.placeholder = hintTarget;
+      }
       if (bounds) attachPaceColouring(inp, bounds);
       // Same resolved target, so the arrows start from the value the box is
       // coloured against.

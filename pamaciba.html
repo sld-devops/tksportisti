@@ -212,6 +212,7 @@
         <ul>
           <li><b>Sportista izpilde</b> parādās zem treniņa kartītes (laiki, pulss, pašsajūta, komentārs, kurā dienas daļā izpildīts). Intervāliem laikus rāda pa blokiem ar vidējo katram.</li>
           <li><b>Neizpildīts treniņš:</b> ja sportists atzīmē šo, kartītē parādās “!”, un sarakstā pie viņa vārda arī. Viņa piezīmi “Kas noticis?” redzi kartītē.</li>
+          <li><b>Logu aizvēršana:</b> ja logā (piemēram, “Rediģēt treniņu”) kaut ko esi mainījis un noklikšķini ārpus tā, portāls pajautā, vai tiešām aizvērt.</li>
           <li><b>Strava ikona</b> (oranža) kartītes augšā, blakus treniņa veida ikonai: sportists pievienojis aktivitātes saiti, spied, lai to atvērtu.</li>
           <li><b>Sportista paša ieraksts</b> (📝): treniņš, ko tu nebiji ieplānojis. Atbildi raksti tajā pašā dienas komentārā.</li>
           <li><b>Jautājums trenerim:</b> ja sportists atzīmējis jautājumu, pie viņa vārda ir ❓, bet kartītē zem komentāra ir lauks <b>Īsa atbilde</b>. Uzraksti atbildi un spied Enter vai noklikšķini ārpus lauka, tad tā saglabājas. Atbilde parādās izpildes rāmī zem “✔ Atbildēts” (ne komentāra laukā), un sportists saņem e-pastu. Atbildi vari izlabot: noklikšķini uz tās tekstā (“✔ Atbildēts” laukā), pamaini un spied Enter vai noklikšķini ārpus lauka; sportists saņem jauno atbildi. Ja lauku iztukšo, jautājums atkal ir bez atbildes. Ja sportistam tai dienā ir vairāki paša ieraksti bez plāna, atbilde attiecas uz visiem.</li>
@@ -226,7 +227,7 @@
           <li><b>Garmin, Strava, Kalendāra arhīvs</b>: saites uz viņa profiliem.</li>
           <li><b>Veselības žurnāls</b>: sportista ieraksti par sāpēm, traumām, medikamentiem. Tev nāk e-pasts par jaunu ierakstu.</li>
           <li><b>Dienasgrāmata</b>: sportista piezīmes par pašsajūtu un treniņprocesu.</li>
-          <li><b>Ierobežojumi</b>: dienas vai dienas daļas, kad sportists nevar trenēties (slimība, darbs, darba maiņa). Šajās dienās kalendārā treniņus ielikt nevar. Rāda tikai spēkā esošus un nākamos.</li>
+          <li><b>Ierobežojumi</b>: dienas vai dienas daļas, kad sportists nevar trenēties (slimība, darbs, darba maiņa). Šajās dienās kalendārā treniņus ielikt nevar. Rāda spēkā esošos, nākamos un tos, kas beigušies pēdējo 4 nedēļu laikā.</li>
           <li><b>Sirdsritma darba zonas</b>: pieci zonu intervāli un maksimālais pulss. Procentus rēķina pats. To labo gan tu, gan sportists.</li>
           <li><b>Temps pret sirdsritmu</b>: kāds temps sportistam atbilst kādam pulsam. Labo abi, un otra puse redz atzīmi, ka kaut kas mainīts.</li>
           <li><b>Sliekšņvērtības</b>: aerobais, anaerobais un laktāta slieksnis (temps un pulss).</li>
@@ -454,6 +455,8 @@
           <li>Spied <span class="btn">Saglabāt</span>. Izpilde parādās zem treniņa kartītes, un treneris to redz.</li>
           <li>Ja kaut ko gribi izlabot, atver izpildi vēlreiz ar ✏️ un saglabā no jauna.</li>
         </ol>
+        <div class="tip"><b>Lai treneris var atvērt tavu Strava aktivitāti,</b> pārbaudi Strava privātuma iestatījumu. Strava lietotnē: sadaļa <b>You</b> → ⚙️ <b>Settings</b> → <b>Privacy Controls</b> → <b>Activities</b>. <b>Everyone</b>: aktivitāti var redzēt jebkurš. <b>Followers</b>: tikai tavi apstiprinātie sekotāji, tāpēc trenerim tev jāseko. <b>Only You</b>: redzi tikai tu, treneris neredzēs. Vienai aktivitātei redzamību var mainīt atsevišķi: atver to, spied ⋯ → <b>Edit Activity</b> → <b>Visibility</b>.</div>
+        <p>Ja logā kaut ko esi ierakstījis un noklikšķini ārpus tā (vai spied <span class="btn">Atcelt</span> izpildes logā), portāls vispirms pajautā, vai tiešām aizvērt, lai ierakstītais nepazustu nejauši.</p>
         <div class="tip"><b>Ja treniņu nevarēji izpildīt:</b> treniņa kartītē atzīmē <b>Neizpildīts treniņš</b>. Tad treneris par to uzzina. Ja tomēr izdarīji, noņem ķeksi vai ieraksti izpildi, un atzīme pazūd.</div>
 
         <h3>Jautājums trenerim</h3>
@@ -475,7 +478,7 @@
         <h3>Intervālu laiki</h3>
         <p>Ja treniņš ir intervāli, izpildes logā katram intervālam ir savs laika lodziņš. Lai nevajadzētu katru skaitli rakstīt ar roku:</p>
         <ul>
-          <li>Lodziņa iekšpusē ir divas bultiņas: <b>▼</b> (mazāk) un <b>▲</b> (vairāk). Pirmajā reizē, kad uzspied uz tukša lodziņa, tajā ieliekas <b>plānotā laika vidus</b>. Tālāk katrs klikšķis maina laiku par <b>0,2 sekundēm</b> (laikam ar minūtēm, piemēram 3:20, par 1 sekundi). Skaitli vari arī uzrakstīt pats.</li>
+          <li>Tukšā lodziņā blāvi redzams <b>plānotais laiks</b> (piemēram 32 un 35, ja treneris ieplānojis 32-35 s). Lodziņa iekšpusē ir divas bultiņas: <b>▼</b> (mazāk) un <b>▲</b> (vairāk). Pirmais klikšķis sāk no šī blāvā skaitļa un maina to par <b>0,2 sekundēm</b>. Ja treneris plānojis tempu uz kilometru (piemēram 4:40/km), lodziņā raksti un redzi tieši šo tempu, un solis ir 1 sekunde. Skaitli vari arī uzrakstīt pats.</li>
           <li>Lodziņš <b>nokrāsojas pats</b>, parādot, vai esi plānotajā laikā: <b>zaļš</b> ir plānotajā laikā, <b>sarkans</b> ir pārāk ātri, <b>zils</b> ir pārāk lēni, <b>dzeltens</b> ir mazliet ārpus plānotā.</li>
           <li>Ja treniņā ir vairāki intervālu veidi (piemēram, 400 m un 200 m), katram ir savs plānotais laiks un savs lodziņu bloks.</li>
           <li>Ja izdarīji vairāk intervālu, nekā plānots, zem bloka spied <span class="btn">+ Pievienot papildus intervālu</span> un ieraksti distanci un laiku.</li>
